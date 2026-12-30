@@ -1,0 +1,49 @@
+{
+  "appId": "com.cebirci.ogretmen",
+  "productName": "Cebirci Kelebek",
+  "asar": true,
+  "asarUnpack": [
+    "vendor/solver/highs.wasm"
+  ],
+  "files": [
+    "index.html",
+    "main.js",
+    "preload.js",
+    "shell.css",
+    "shell.js",
+    "backup-engine.js",
+    "cebirci-kelebek.png",
+    "telegram.png",
+    "apps/**/*",
+    "vendor/**/*"
+  ],
+  "extraResources": [
+    {
+      "from": "resources_extra",
+      "to": "resources_extra"
+    }
+  ],
+  "directories": {
+    "output": "dist",
+    "buildResources": "build"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "appx",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "build/icon.png"
+  },
+  "appx": {
+    "identityName": "cebirci.com.tr.CebirciKelebek",
+    "publisher": "CN=CC3CBAE2-C41C-44F8-B191-F973F8B36846",
+    "publisherDisplayName": "cebirci.com.tr",
+    "applicationId": "CebirciKelebek",
+    "displayName": "Cebirci Kelebek",
+    "backgroundColor": "#1e293b",
+    "languages": ["tr-TR", "en-US"],
+    "setBuildNumber": false
+  }
+}

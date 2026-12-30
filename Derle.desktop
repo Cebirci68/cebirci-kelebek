@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Cebirci Kelebek Derle
+Comment=Cebirci Kelebek masaüstü ve Android paketlerini derler
+Exec=konsole --hold -e /usr/bin/bash "/home/cebirci68/Masaüstü/APK_YAP/projeler/cebirci-kelebek/derle.sh"
+Path=/home/cebirci68/Masaüstü/APK_YAP/projeler/cebirci-kelebek
+Icon=/home/cebirci68/Masaüstü/APK_YAP/projeler/cebirci-kelebek/cebirci-kelebek.png
+Terminal=false
+StartupNotify=true
+Categories=Development;

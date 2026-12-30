@@ -1,0 +1,63 @@
+name: Build Microsoft Store AppX
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-store-appx:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate package.json from index.html version
+        shell: pwsh
+        run: |
+          $html = Get-Content -Raw -Encoding UTF8 'index.html'
+          if ($html -notmatch 'CEBIRCI_VERSION\s*=\s*["''][vV]?([0-9]+(?:\.[0-9]+)*)["'']') {
+            throw 'index.html içinde CEBIRCI_VERSION bulunamadı.'
+          }
+          $raw = $Matches[1]
+          $parts = $raw.Split('.')
+          if ($parts.Length -eq 1) { $ver = "$raw.0.0" }
+          elseif ($parts.Length -eq 2) { $ver = "$raw.0" }
+          else { $ver = ($parts[0..2] -join '.') }
+          Write-Host "Sürüm: $raw -> $ver"
+
+          $pkg = [ordered]@{
+            name = 'cebirci-kelebek'
+            version = $ver
+            main = 'main.js'
+          }
+          $pkg | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 'package.json'
+
+      - name: Prepare build icon and resources
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'build', 'resources_extra' | Out-Null
+          Copy-Item -Force 'cebirci-kelebek.png' 'build\icon.png'
+          Copy-Item -Force 'cebirci-kelebek.png' 'resources_extra\cebirci-kelebek.png'
+
+      - name: Install Electron and electron-builder
+        shell: pwsh
+        run: npm install --no-audit --no-fund --save-dev --save-exact electron@44.9.3 electron-builder@24.13.3
+
+      - name: Build Windows Store AppX package
+        shell: pwsh
+        run: npx electron-builder --win appx --x64 --config store-builder.json --publish never
+
+      - name: Upload AppX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cebirci-kelebek-store-appx
+          path: dist/*.appx
+          if-no-files-found: error
