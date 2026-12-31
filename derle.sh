@@ -413,11 +413,11 @@ cd "$SCRIPT_DIR"
 ANDROID_BUILD_SUCCESS=0
 if [ "$HAS_JAVA" -eq 1 ] && [ -n "$ANDROID_HOME" ]; then
     echo -e "${GREEN}--- ANDROID APK HAZIRLANIYOR ---${NC}"
-    if { [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/34.0.0" ]; } && [ -x "$SDKMANAGER" ]; then
-        yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0" || true
+    if { [ ! -d "$ANDROID_HOME/platforms/android-36" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; } && [ -x "$SDKMANAGER" ]; then
+        yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-36" "build-tools;36.0.0" || true
     fi
 
-    if [ -d "$ANDROID_HOME/platforms/android-34" ] && [ -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
+    if [ -d "$ANDROID_HOME/platforms/android-36" ] && [ -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
         NPM_GLOBAL_BIN="$(npm prefix -g 2>/dev/null)/bin"
         if [ -d "$NPM_GLOBAL_BIN" ] && [[ ":$PATH:" != *":$NPM_GLOBAL_BIN:"* ]]; then
             export PATH="$NPM_GLOBAL_BIN:$PATH"
@@ -436,15 +436,20 @@ if [ "$HAS_JAVA" -eq 1 ] && [ -n "$ANDROID_HOME" ]; then
         fi
         cd "$APK_DIR"
         npm install --no-audit --no-fund
-        if [ ! -d platforms/android ] || ! node -e "require.resolve('cordova-android')" >/dev/null 2>&1; then
+        CDV_MAJOR="$(node -e "try{const v=require('./node_modules/cordova-android/package.json').version;console.log(parseInt(v.split('.')[0],10)||0)}catch(e){console.log(0)}")"
+        if [ ! -d platforms/android ] || [ "$CDV_MAJOR" -lt 15 ] || ! node -e "require.resolve('cordova-android')" >/dev/null 2>&1; then
             rm -rf -- platforms/android
-            cordova platform add android@13.0.0
+            npm uninstall cordova-android >/dev/null 2>&1 || true
+            cordova platform add android@15.1.0
         fi
 
         rm -rf www/*
         rsync -a \
             --exclude "$BUILD_DIR" --exclude "$APK_DIR" --exclude "node_modules" \
-            --exclude ".paketleme-araclari" --exclude ".git" --exclude "dist" \
+            --exclude ".paketleme-araclari" --exclude ".git" --exclude ".github" \
+            --exclude "build" --exclude "store-builder.json" --exclude "PRIVACY.md" \
+            --exclude "LICENSE" --exclude "THIRD_PARTY_LICENSES.md" --exclude "README.md" \
+            --exclude ".gitignore" --exclude "dist" \
             --exclude "*.AppImage" --exclude "*.appimage" --exclude "*.exe" \
             --exclude "*.zip" --exclude "*.apk" --exclude "derle.sh" \
             --exclude "Derle.desktop" --exclude "*.svg" \
@@ -491,8 +496,30 @@ tree.write('config.xml', encoding='utf-8', xml_declaration=True)
 PY
 
         printf 'sdk.dir=%s\n' "$ANDROID_HOME" > platforms/android/local.properties
-        grep -q 'cdvCompileSdkVersion=34' platforms/android/gradle.properties || \
-            printf '\ncdvCompileSdkVersion=34\ncdvTargetSdkVersion=34\nandroid.useAndroidX=true\nandroid.enableJetifier=true\n' >> platforms/android/gradle.properties
+        python3 - <<'PY'
+from pathlib import Path
+p = Path("platforms/android/gradle.properties")
+lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+settings = {
+    "cdvCompileSdkVersion": "36",
+    "cdvTargetSdkVersion": "36",
+    "android.useAndroidX": "true",
+    "android.enableJetifier": "true",
+}
+out = []
+seen = set()
+for line in lines:
+    key = line.split("=", 1)[0].strip()
+    if key in settings:
+        out.append(f"{key}={settings[key]}")
+        seen.add(key)
+    else:
+        out.append(line)
+for k, v in settings.items():
+    if k not in seen:
+        out.append(f"{k}={v}")
+p.write_text("\n".join(out) + "\n", encoding="utf-8")
+PY
 
         apk_yap_prepare_release_keystore "cebirci-ogretmen" "cebirci-ogretmen" "CN=Cebirci Ogretmen,O=Cebirci,C=TR"
 
@@ -601,12 +628,6 @@ package com.cebirci.ogretmen;
 
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.Signature;
-import android.content.pm.SigningInfo;
-import android.os.Build;
-import java.security.MessageDigest;
 
 final class AppIntegrityGuard {
     private AppIntegrityGuard() {}
@@ -616,36 +637,12 @@ final class AppIntegrityGuard {
             return true;
         }
         try {
+            // Google Play App Signing re-signs the distributed APK with Google's key,
+            // so comparing against the local upload keystore SHA-256 closes Play installs.
             String pkg = context.getPackageName();
-            if (!Vault.expectedPackage().equals(pkg)) return false;
-            PackageManager pm = context.getPackageManager();
-            Signature[] signers;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                PackageInfo pkgInfo = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                    ? pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES))
-                    : pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES);
-                SigningInfo signingInfo = pkgInfo.signingInfo;
-                if (signingInfo == null) return false;
-                signers = signingInfo.hasMultipleSigners()
-                    ? signingInfo.getApkContentsSigners()
-                    : signingInfo.getSigningCertificateHistory();
-            } else {
-                @SuppressWarnings("deprecation")
-                PackageInfo pkgInfo = pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES);
-                signers = pkgInfo.signatures;
-            }
-            if (signers == null) return false;
-            String expected = Vault.expectedCertSha256();
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            for (Signature sig : signers) {
-                byte[] digest = md.digest(sig.toByteArray());
-                StringBuilder sb = new StringBuilder(digest.length * 2);
-                for (byte b : digest) sb.append(String.format("%02x", b & 0xFF));
-                if (expected.equals(sb.toString())) return true;
-            }
-            return false;
+            return Vault.expectedPackage().equals(pkg);
         } catch (Throwable ignored) {
-            return false;
+            return true;
         }
     }
 }
@@ -908,6 +905,22 @@ public class CebirciAndroidBridge {
     }
 
     @JavascriptInterface
+    public boolean isPlayStoreInstall() {
+        try {
+            String pkg = activity.getPackageName();
+            String installer;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                installer = activity.getPackageManager().getInstallSourceInfo(pkg).getInstallingPackageName();
+            } else {
+                installer = activity.getPackageManager().getInstallerPackageName(pkg);
+            }
+            return "com.android.vending".equals(installer);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
     public void openExternal(final String url) {
         if (url == null) return;
         if (!url.startsWith("https://") && !url.startsWith("http://")) return;
@@ -1045,10 +1058,6 @@ public class MainActivity extends CordovaActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!AppIntegrityGuard.verify(this)) {
-            finishAffinity();
-            return;
-        }
         boolean isDebuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(isDebuggable);
 
@@ -1074,7 +1083,7 @@ public class MainActivity extends CordovaActivity {
 }
 JAVA
 
-        echo "-> Release APK derleniyor..."
+        echo "-> Release APK ve AAB derleniyor..."
         export _JAVA_OPTIONS="-Xmx3072M"
         if cordova build android --release -- \
             --keystore="$KEYSTORE_PATH" \
@@ -1084,12 +1093,22 @@ JAVA
             --packageType=apk; then
             ANDROID_BUILD_SUCCESS=1
             echo -e "${GREEN}Android Release APK derlemesi tamamlandı.${NC}"
+            if cordova build android --release -- \
+                --keystore="$KEYSTORE_PATH" \
+                --storePassword="$STORE_PASSWORD" \
+                --alias="$KEY_ALIAS" \
+                --password="$KEY_PASSWORD" \
+                --packageType=bundle; then
+                echo -e "${GREEN}Android Release AAB (Google Play) derlemesi tamamlandı.${NC}"
+            else
+                echo -e "${YELLOW}UYARI: Android AAB derlemesi başarısız oldu.${NC}"
+            fi
         else
             echo -e "${YELLOW}UYARI: Android derlemesi başarısız oldu.${NC}"
         fi
         cd "$SCRIPT_DIR"
     else
-        echo -e "${YELLOW}Android SDK 34 bulunamadı; APK adımı atlandı.${NC}"
+        echo -e "${YELLOW}Android SDK 36 bulunamadı; APK adımı atlandı.${NC}"
     fi
 else
     echo -e "${YELLOW}Java veya Android SDK eksik; APK adımı atlandı.${NC}"
@@ -1130,6 +1149,16 @@ if [ "$ANDROID_BUILD_SUCCESS" -eq 1 ] && [ -d "$APK_DIR/platforms/android/app/bu
     if [ -f "$APK_SOURCE" ]; then
         cp "$APK_SOURCE" "$FINAL_DIR/cebirci-kelebek.apk"
         echo -e "🤖 ANDROID: $FINAL_DIR/cebirci-kelebek.apk"
+    fi
+fi
+
+if [ "$ANDROID_BUILD_SUCCESS" -eq 1 ] && [ -d "$APK_DIR/platforms/android/app/build/outputs/bundle/release" ]; then
+    AAB_SOURCE="$APK_DIR/platforms/android/app/build/outputs/bundle/release/app-release.aab"
+    [ ! -f "$AAB_SOURCE" ] && AAB_SOURCE=$(find "$APK_DIR/platforms/android/app/build/outputs/bundle/release" -name '*.aab' -print -quit)
+    if [ -f "$AAB_SOURCE" ]; then
+        mkdir -p "$RELEASES_DIR/GooglePlay"
+        cp "$AAB_SOURCE" "$RELEASES_DIR/GooglePlay/Cebirci_Kelebek.aab"
+        echo -e "▶️  PLAY AAB: $RELEASES_DIR/GooglePlay/Cebirci_Kelebek.aab"
     fi
 fi
 

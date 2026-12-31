@@ -1240,6 +1240,33 @@
       return;
     }
 
+    if (window.CebirciAndroid && typeof window.CebirciAndroid.isPlayStoreInstall === 'function' && window.CebirciAndroid.isPlayStoreInstall()) {
+      if (remEl) remEl.textContent = 'Google Play';
+      if (msgEl) {
+        msgEl.className = 'upd-status-msg is-ok';
+        msgEl.textContent = 'Google Play sürümü: Güncellemeler Google Play Store üzerinden otomatik yönetilir.';
+      }
+      if (notesEl) notesEl.hidden = true;
+      if (dlArea) {
+        dlArea.innerHTML = '';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'primary-cta cta-export';
+        btn.style.width = '100%';
+        btn.textContent = 'Google Play Sayfasını Aç';
+        btn.addEventListener('click', () => {
+          const playUrl = 'https://play.google.com/store/apps/details?id=com.cebirci.ogretmen';
+          if (typeof window.CebirciAndroid.openExternal === 'function') {
+            window.CebirciAndroid.openExternal(playUrl);
+          } else {
+            window.open(playUrl, '_blank', 'noopener');
+          }
+        });
+        dlArea.appendChild(btn);
+      }
+      return;
+    }
+
     if (remEl) remEl.textContent = 'Kontrol ediliyor...';
     if (msgEl) {
       msgEl.className = 'upd-status-msg';

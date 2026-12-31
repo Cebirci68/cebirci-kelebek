@@ -42,7 +42,7 @@
     "publisherDisplayName": "cebirci.com.tr",
     "applicationId": "CebirciKelebek",
     "displayName": "Cebirci Kelebek",
-    "backgroundColor": "#1e293b",
+    "backgroundColor": "transparent",
     "languages": ["tr-TR", "en-US"],
     "setBuildNumber": false
   }
