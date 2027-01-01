@@ -1,10 +1,10 @@
 {
-  "version": "1.0.36",
+  "version": "1.0.38",
   "message": "Kapsamlı hata düzeltmeleri, çoklu oturum izolasyonu, sayısal olmayan şube desteği ve görsel/duyarlı arayüz iyileştirmeleri.",
   "downloadAndroid": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest/download/cebirci-kelebek.apk",
   "downloadLinux": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest/download/cebirci-kelebek.appimage",
   "downloadWindows": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest/download/cebirci-kelebek.zip",
   "releasePage": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest",
   "repoUrl": "https://github.com/Cebirci68/cebirci-kelebek",
-  "updatedAt": "2026-12-29T07:37:33Z"
+  "updatedAt": "2026-12-31T14:39:52Z"
 }
