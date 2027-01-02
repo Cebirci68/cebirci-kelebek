@@ -61,7 +61,7 @@ NC='\033[0m'
 for req in "$MAIN_HTML" "$ICON_FILE" "telegram.png" "main.js" "preload.js" "shell.css" "shell.js" "backup-engine.js" \
     "apps/registry.js" "apps/kelebek.html" \
     "vendor/xlsx.full.min.js" \
-    "vendor/cebirci-platform-bridge.js" "vendor/cebirci-roster.js" "vendor/solver/highs-loader.js" "vendor/solver/type-solver.js" "vendor/solver/highs.wasm"; do
+    "vendor/cebirci-platform-bridge.js" "vendor/cebirci-roster.js" "vendor/cebirci-school-pool.js" "vendor/solver/highs-loader.js" "vendor/solver/type-solver.js" "vendor/solver/highs.wasm"; do
     if [ ! -f "$req" ]; then
         echo -e "${RED}HATA: Gerekli dosya eksik: $req${NC}"
         exit 1
@@ -337,7 +337,7 @@ OBSJS
 
 echo "-> Kaynak JS/HTML dosyaları koruma amaçlı karıştırılıyor..."
 node scripts/obfuscate_bundle.js \
-    main.js preload.js shell.js backup-engine.js apps/registry.js vendor/cebirci-platform-bridge.js vendor/cebirci-roster.js \
+    main.js preload.js shell.js backup-engine.js apps/registry.js vendor/cebirci-platform-bridge.js vendor/cebirci-roster.js vendor/cebirci-school-pool.js \
     index.html apps/kelebek.html
 
 echo "-> Linux AppImage paketleniyor..."
@@ -458,7 +458,7 @@ if [ "$HAS_JAVA" -eq 1 ] && [ -n "$ANDROID_HOME" ]; then
         cp "../$ICON_FILE" "www/icon.png"
 
         node "../$BUILD_DIR/scripts/obfuscate_bundle.js" \
-            www/shell.js www/backup-engine.js www/apps/registry.js www/vendor/cebirci-platform-bridge.js www/vendor/cebirci-roster.js \
+            www/shell.js www/backup-engine.js www/apps/registry.js www/vendor/cebirci-platform-bridge.js www/vendor/cebirci-roster.js www/vendor/cebirci-school-pool.js \
             www/index.html www/apps/kelebek.html
 
         python3 - "$VERSION" <<'PY'

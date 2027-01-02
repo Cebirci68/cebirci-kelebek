@@ -247,9 +247,10 @@
         .grade-col.g-12 { box-shadow: var(--k-shadow-1), inset 0 3px 0 #ef4444; }
         .grade-col h3 { margin: 4px 0 8px; font-size: 14px; font-weight: 700; color: var(--k-text); display: flex; align-items: baseline; gap: 6px; }
         .grade-col h3 .grade-total { font-weight: 500; font-size: 12px; color: var(--k-muted); }
-        .grade-head { display: flex; align-items: center; padding: 4px 2px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--k-line); }
+        .grade-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding: 4px 2px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--k-line); }
         .grade-head label { display: flex; align-items: center; margin: 0; font-size: 13px; font-weight: 700; color: var(--k-text); cursor: pointer; }
         .grade-head label .cnt { margin-left: 6px; font-weight: 500; color: var(--k-muted); font-size: 12px; }
+        .grade-subject-bulk { width: auto; max-width: 148px; height: 26px; font-size: 11.5px; padding: 0 20px 0 7px; background-position: right 5px center; color: var(--k-text-2); border-color: var(--k-line-2); }
         .class-row { display: flex; align-items: center; gap: 10px; justify-content: flex-start; padding: 7px 4px; border-bottom: 1px solid #eef1f5; font-size: 13px; min-height: 40px; }
         .class-row:last-child { border-bottom: 0; }
         .class-row .class-name { font-weight: 650; min-width: 46px; }
@@ -330,17 +331,36 @@
         .course-chip input { border: 0 !important; box-shadow: none !important; background: transparent; height: 32px; width: 130px; padding: 0 4px 0 11px; }
         .course-chip .chip-x { width: 26px; height: 26px; margin-right: 3px; border: 0; border-radius: 6px; background: transparent; color: #98a2b3; font-size: 16px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
         .course-chip .chip-x:hover { background: var(--k-err-soft); color: var(--k-err); }
-        .exam-room-select-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 10px; max-height: 360px; overflow-y: auto; padding: 10px; border: 1px solid var(--k-line); border-radius: 10px; background: var(--k-panel-2); }
-        .exam-room-item { background: #fff; border: 1px solid var(--k-line); border-radius: 8px; padding: 0 12px; height: 38px; margin: 0; display: flex; align-items: center; justify-content: flex-start; gap: 0; font-size: 13px; cursor: pointer; transition: border-color .15s, background .15s; font-weight: 500; color: var(--k-text); }
-        .exam-room-item:hover { border-color: var(--k-accent-line); background: var(--k-accent-soft); }
-        .exam-room-item:has(input:checked) { border-color: var(--k-accent-line); background: #f4f8ff; }
-        .exam-room-item .room-name { font-weight: 650; }
-        .exam-room-item .room-cap { color: var(--k-muted); font-size: 11.5px; margin-left: 6px; }
+        .course-pool-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 12px; border: 1px solid var(--k-line); border-radius: 10px; background: var(--k-panel-2); }
+        .course-pool-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--k-text-2); }
+        .course-pool-info strong { color: var(--k-text); }
+        .course-quick-add { display: flex; align-items: center; gap: 6px; flex: 1 1 240px; max-width: 380px; }
+        .course-quick-add input { height: 32px; font-size: 12.5px; flex: 1 1 auto; min-width: 0; }
+        .course-quick-add .btn { height: 32px; flex-shrink: 0; }
+        .room-master-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+        .room-master-checks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+        .room-master-checks .check-all { margin: 0; }
+        .exam-room-select-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; max-height: 440px; overflow-y: auto; padding: 10px; border: 1px solid var(--k-line); border-radius: 10px; background: var(--k-panel-2); }
+        .exam-room-item { background: #fff; border: 1px solid var(--k-line); border-radius: 9px; padding: 9px 11px; margin: 0; display: flex; flex-direction: column; align-items: stretch; gap: 7px; font-size: 13px; transition: border-color .15s, background .15s, opacity .15s; font-weight: 500; color: var(--k-text); }
+        .exam-room-item:hover { border-color: var(--k-accent-line); background: #f8fbff; }
+        .exam-room-item:has(.exam-room-chk:checked) { border-color: var(--k-accent-line); background: #f4f8ff; }
+        .exam-room-item.is-unchecked { opacity: .72; background: #fafbfd; }
+        .exam-room-item.has-proctor-conflict { border-color: #ea580c !important; background: #fff7ed !important; box-shadow: 0 0 0 2px rgba(234, 88, 12, .16); }
+        .exam-room-top { display: flex; align-items: center; gap: 0; margin: 0; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--k-text); }
+        .exam-room-top .room-name { font-weight: 650; }
+        .exam-room-top .room-cap { color: var(--k-muted); font-size: 11.5px; margin-left: 6px; font-weight: 500; }
+        .exam-room-proctor { display: flex; flex-direction: column; gap: 5px; }
+        .exam-room-proctor-sel { height: 30px; font-size: 12px; padding: 0 24px 0 8px; background-position: right 7px center; }
+        .exam-room-proctor-custom { display: flex; align-items: center; gap: 4px; }
+        .exam-room-proctor-custom input { height: 28px; font-size: 12px; padding: 0 8px; flex: 1; min-width: 0; }
+        .exam-room-proctor-custom .btn { height: 28px; padding: 0 8px; font-size: 11.5px; }
+        .proctor-conflict-hint { display: none; font-size: 11px; font-weight: 650; color: #c2410c; line-height: 1.3; }
+        .exam-room-item.has-proctor-conflict .proctor-conflict-hint { display: block; }
         .check-all { display: flex; align-items: center; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--k-text-2); cursor: pointer; }
 
-        #capacityInfoBar { margin-top: 14px; padding: 10px 14px; border-radius: 10px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 16px; transition: all .3s; font-size: 13px; }
-        #capacityInfoBar.status-ok { background-color: var(--k-ok-soft); color: var(--k-ok); border: 1px solid var(--k-ok-line); }
-        #capacityInfoBar.status-err { background-color: var(--k-err-soft); color: var(--k-err); border: 1px solid var(--k-err-line); }
+        .capacity-info-bar { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 16px; transition: all .3s; font-size: 13px; }
+        .capacity-info-bar.status-ok { background-color: var(--k-ok-soft); color: var(--k-ok); border: 1px solid var(--k-ok-line); }
+        .capacity-info-bar.status-err { background-color: var(--k-err-soft); color: var(--k-err); border: 1px solid var(--k-err-line); }
 
         @keyframes btnPulse { 0% { transform: scale(1); } 50% { transform: scale(0.97); opacity: 0.85; } 100% { transform: scale(1); opacity: 1; } }
         .btn-animate-click { animation: btnPulse 0.3s ease-in-out; }
@@ -534,6 +554,7 @@
     <script src="../vendor/xlsx.full.min.js"></script>
     <script src="../vendor/cebirci-platform-bridge.js"></script>
     <script src="../vendor/cebirci-roster.js"></script>
+    <script src="../vendor/cebirci-school-pool.js"></script>
 
     <!-- 2. ANA UYGULAMA -->
     <div id="app-container">
@@ -612,6 +633,16 @@
                                 </div>
                                 <button type="button" class="btn btn-blue" id="btnImportFromRoster" onclick="importFromSharedRoster()"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Ortak Havuzdan Aktar</button>
                                 <button class="btn btn-outline" onclick="toggleManualInput()"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg> Manuel Sınıf Listesi Ekle</button>
+                            </div>
+                        </div>
+                        <div class="info-action-card">
+                            <div class="info-card-title">Ders ve Öğretmen Havuzu</div>
+                            <div class="info-button-row" style="justify-content:space-between;">
+                                <div id="infoPoolSummaryText" style="font-size:13px; color:var(--k-text-2);">Hazır MEB ders paketleri, seviye/şube kapsamları ve gözetmen öğretmen listesi.</div>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-green" onclick="openSchoolPool('courses')">Ders Havuzunu Yönet</button>
+                                    <button type="button" class="btn btn-outline" onclick="openSchoolPool('teachers')">Öğretmen Havuzunu Yönet</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1030,30 +1061,140 @@
         let currentRoomIndex = -1;
         let modalTempData =[];
 
+        // --- DERS VE ÖĞRETMEN HAVUZU YARDIMCILARI ---
+        function openSchoolPool(tab) {
+            const targetTab = tab === 'teachers' ? 'teachers' : 'courses';
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (window.parent.CebirciShell && typeof window.parent.CebirciShell.openSchoolPoolModal === 'function') {
+                        window.parent.CebirciShell.openSchoolPoolModal(targetTab);
+                        return;
+                    }
+                    window.parent.postMessage({ type: 'cebirci-open-school-pool', tab: targetTab }, '*');
+                    return;
+                }
+            } catch (_) {}
+            alert('Ders ve Öğretmen Havuzu üst menü üzerinden açılabilir.');
+        }
+
+        function getPoolCourses() {
+            if (window.CebirciSchoolPool) {
+                return window.CebirciSchoolPool.load().courses || [];
+            }
+            return [];
+        }
+
+        function getPoolTeachers() {
+            if (window.CebirciSchoolPool) {
+                return window.CebirciSchoolPool.load().teachers || [];
+            }
+            return [];
+        }
+
+        function refreshInfoPoolSummary() {
+            const el = document.getElementById('infoPoolSummaryText');
+            if (!el || !window.CebirciSchoolPool) return;
+            const st = window.CebirciSchoolPool.getStats();
+            if (st.courseCount === 0 && st.teacherCount === 0) {
+                el.innerHTML = 'Hazır MEB ders paketleri, seviye/şube kapsamları ve gözetmen öğretmen listesi.';
+            } else {
+                el.innerHTML = `Havuzda <strong>${st.courseCount} ders</strong> ve <strong>${st.teacherCount} öğretmen</strong> kayıtlı.`;
+            }
+        }
+
+        function getAllAvailableCourseObjects(sess) {
+            const poolCourses = getPoolCourses();
+            const map = new Map();
+            const normKey = (s) => String(s || '').trim().toLocaleLowerCase('tr-TR');
+            poolCourses.forEach(c => {
+                if (c && c.name) map.set(normKey(c.name), c);
+            });
+            if (sess && Array.isArray(sess.availableCourses)) {
+                sess.availableCourses.forEach(name => {
+                    const clean = String(name || '').trim();
+                    if (!clean || normKey(clean) === 'ders adı') return;
+                    if (!map.has(normKey(clean))) {
+                        map.set(normKey(clean), { name: clean, grades: [], classes: [] });
+                    }
+                });
+            }
+            return Array.from(map.values());
+        }
+
+        function getEffectiveCoursesForClass(clsName, sess) {
+            const allObjs = getAllAvailableCourseObjects(sess);
+            if (allObjs.length === 0) return ['Ders Adı'];
+            const gradeKey = extractGradeKey(clsName);
+            const filtered = window.CebirciSchoolPool
+                ? allObjs.filter(c => window.CebirciSchoolPool.isCourseAllowedForClass(c, clsName, gradeKey))
+                : allObjs;
+            const list = filtered.length > 0 ? filtered : allObjs;
+            return list.map(c => c.name);
+        }
+
+        function getEffectiveCoursesForGrade(gradeKey, gradeClasses, sess) {
+            const allObjs = getAllAvailableCourseObjects(sess);
+            if (allObjs.length === 0) return ['Ders Adı'];
+            const names = new Set();
+            (gradeClasses || []).forEach(cls => {
+                getEffectiveCoursesForClass(cls, sess).forEach(n => names.add(n));
+            });
+            return names.size > 0 ? Array.from(names) : allObjs.map(c => c.name);
+        }
+
+        function handleSchoolPoolUpdated() {
+            refreshInfoPoolSummary();
+            const sess = getActiveSession();
+            if (sess) {
+                const poolNames = getPoolCourses().map(c => c.name);
+                if (poolNames.length > 0) {
+                    availableCourses = [...poolNames];
+                }
+            }
+            if (document.getElementById('tab-exams')?.classList.contains('active')) {
+                renderExamConfig();
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            if (window.CebirciSchoolPool) {
+                window.CebirciSchoolPool.seedFromLegacyKelebek();
+            }
             loadData();
             updateDashboard();
             renderExamConfig();
             renderBackupHistory();
+            refreshInfoPoolSummary();
             openTab('tab-info');
 
-            // SAYFA YENİLENDİĞİNDE DAĞITIM SONUÇLARINI GETİRME
+            // SAYFA YENİLENDİĞİNDE DAĞITIM SONUÇLARINI VE RAPOR ÇUBUĞUNU GETİRME
             if (distribution.length > 0) {
                 document.getElementById('resultsArea').style.display = 'block';
                 showTabResult('salon');
+                const activeSess = getActiveSession();
+                const statusBox = document.getElementById('distStatusBox');
+                if (statusBox && activeSess && activeSess.distributionReport) {
+                    statusBox.style.display = 'block';
+                    statusBox.innerHTML = `<div class="dist-report-bar"><span>\uD83D\uDCCB Kayıtlı dağıtım kontrol raporu hazır (${distribution.length} öğrenci).</span><button class="btn btn-blue" onclick="showDistributionReport()">Raporu Görüntüle</button></div>`;
+                }
             }
 
             refreshRosterBanner();
             window.addEventListener('message', (e) => {
                 if (e.data && e.data.type === 'cebirci-roster-updated') {
                     refreshRosterBanner();
+                } else if (e.data && e.data.type === 'cebirci-school-pool-updated') {
+                    handleSchoolPoolUpdated();
                 }
             });
             window.addEventListener('storage', (e) => {
                 if (e.key === 'cebirci_shared_roster_v1') {
                     refreshRosterBanner();
+                } else if (e.key === 'cebirci_school_pool_v1') {
+                    handleSchoolPoolUpdated();
                 }
             });
+            window.addEventListener('cebirci-school-pool-updated', handleSchoolPoolUpdated);
         });
 
 
@@ -1109,17 +1250,43 @@
                         roomChecks.forEach(chk => { if (chk.checked) selectedRms.push(chk.value); });
                         sess.selectedRoomNames = selectedRms;
                     }
+                    const proctorSelects = document.querySelectorAll('.exam-room-proctor-sel');
+                    if (proctorSelects.length > 0) {
+                        if (!sess.roomProctors || typeof sess.roomProctors !== 'object') sess.roomProctors = {};
+                        proctorSelects.forEach(sel => {
+                            const rName = sel.dataset.room;
+                            if (!rName) return;
+                            const val = sel.value === '__CUSTOM__' ? (sess.roomProctors[rName] || '') : String(sel.value || '').trim();
+                            if (val) sess.roomProctors[rName] = val;
+                            else delete sess.roomProctors[rName];
+                        });
+                    }
+                    const poolCourseNames = getPoolCourses().map(c => c.name);
+                    if (poolCourseNames.length > 0) {
+                        availableCourses = [...poolCourseNames];
+                    }
                     sess.availableCourses = [...availableCourses];
                     sess.currentDistribution = distribution.map(s => ({ ...s }));
                 }
                 renderSessionSelect();
             }
-            const data = { schoolName, examPeriod, allStudents, examRooms, examSessions, activeSessionId, currentDistribution: distribution };
+            const data = {
+                schoolName,
+                examPeriod,
+                allStudents,
+                examRooms,
+                examSessions,
+                activeSessionId,
+                currentDistribution: distribution,
+                teachers: getPoolTeachers(),
+                courseCatalog: getPoolCourses()
+            };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
             updateDashboard();
 
             if(document.getElementById('tab-exams').classList.contains('active')) {
                 updateCapacityInfo();
+                updateProctorConflictIndicators();
                 renderDistSummary();
             }
             // TOAST TETİKLEYİCİ EKLENDİ
@@ -1135,14 +1302,24 @@
                     document.getElementById('examPeriod').value = data.examPeriod || "";
                     allStudents = data.allStudents ||[];
                     examRooms = data.examRooms ||[];
-                    examSessions = data.examSessions ||[];
+                    examSessions = (data.examSessions || []).map(sess => ({
+                        ...sess,
+                        examName: (sess && (sess.examName || sess.name)) || 'Sınav',
+                        roomProctors: (sess && sess.roomProctors && typeof sess.roomProctors === 'object') ? { ...sess.roomProctors } : {}
+                    }));
                     activeSessionId = data.activeSessionId || null;
+                    if (window.CebirciSchoolPool) {
+                        window.CebirciSchoolPool.seedFromLegacyKelebek();
+                    }
+                    const poolNames = getPoolCourses().map(c => c.name);
                     // YEDEK OKUMA GÜNCELLEMESİ (Yeni ve Eski Yapı Uyumu)
                     const fallbackDist = data.currentDistribution || data.distribution || [];
                     if(activeSessionId) {
                         const sess = examSessions.find(s=>s.id===activeSessionId);
                         if(sess) {
-                            availableCourses = Array.isArray(sess.availableCourses) && sess.availableCourses.length > 0 ? [...sess.availableCourses] : ["Ders Adı"];
+                            availableCourses = poolNames.length > 0
+                                ? [...poolNames]
+                                : (Array.isArray(sess.availableCourses) && sess.availableCourses.length > 0 ? [...sess.availableCourses] : ["Ders Adı"]);
                             if (!Array.isArray(sess.currentDistribution)) {
                                 sess.currentDistribution = Array.isArray(sess.bestDistribution?.students)
                                     ? sess.bestDistribution.students
@@ -1153,6 +1330,7 @@
                             distribution = fallbackDist;
                         }
                     } else {
+                        availableCourses = poolNames.length > 0 ? [...poolNames] : ["Ders Adı"];
                         distribution = fallbackDist;
                     }
                     if (normalizeAllGenderRecords()) {
@@ -1170,8 +1348,9 @@
             document.getElementById('stat-total-student').innerText = allStudents.length;
             document.getElementById('stat-total-class').innerText = Object.keys(groupedClasses).length;
             const sess = getActiveSession();
-            document.getElementById('stat-active-exam').innerText = sess ? sess.examName : "Seçili Yok";
-            document.getElementById('activeExamLabel').innerText = sess ? sess.examName : "Lütfen Sınav Seçin";
+            const sessTitle = sess ? (sess.examName || sess.name || 'Sınav') : null;
+            document.getElementById('stat-active-exam').innerText = sessTitle || "Seçili Yok";
+            document.getElementById('activeExamLabel').innerText = sessTitle || "Lütfen Sınav Seçin";
         }
 
         function recalculateClassCounts() {
@@ -1385,7 +1564,7 @@
             const examName = activeSessionId ? (examSessions.find(s=>s.id===activeSessionId)?.examName || "Sinav") : "Genel";
             const dateStr = new Date().toLocaleString();
 
-            const data = { version: CURRENT_VER, schoolName: document.getElementById('schoolName').value, examPeriod: document.getElementById('examPeriod').value, allStudents: allStudents, examRooms: examRooms, examSessions: examSessions, activeSessionId: activeSessionId, distribution: distribution, currentDistribution: distribution };
+            const data = { version: CURRENT_VER, schoolName: document.getElementById('schoolName').value, examPeriod: document.getElementById('examPeriod').value, allStudents: allStudents, examRooms: examRooms, examSessions: examSessions, activeSessionId: activeSessionId, distribution: distribution, currentDistribution: distribution, teachers: getPoolTeachers(), courseCatalog: getPoolCourses() };
 
             const jsonStr = JSON.stringify(data, null, 2);
             const b = new Blob([jsonStr],{type:"application/json"});
@@ -1450,7 +1629,16 @@
                     const d = item.data;
                     document.getElementById('schoolName').value = d.schoolName || "";
                     document.getElementById('examPeriod').value = d.examPeriod || "";
-                    allStudents = d.allStudents ||[]; examSessions = d.examSessions ||[]; examRooms = d.examRooms ||[]; activeSessionId = d.activeSessionId || null;
+                    allStudents = d.allStudents ||[];
+                    examSessions = (d.examSessions || []).map(sess => ({
+                        ...sess,
+                        roomProctors: (sess && sess.roomProctors && typeof sess.roomProctors === 'object') ? { ...sess.roomProctors } : {}
+                    }));
+                    examRooms = d.examRooms ||[]; activeSessionId = d.activeSessionId || null;
+                    if (window.CebirciSchoolPool) {
+                        if (Array.isArray(d.teachers) && d.teachers.length > 0) window.CebirciSchoolPool.addTeachers(d.teachers);
+                        if (Array.isArray(d.courseCatalog) && d.courseCatalog.length > 0) window.CebirciSchoolPool.addCourses(d.courseCatalog, { mergeExisting: true });
+                    }
                     distribution = d.currentDistribution || d.distribution ||[];
                     if(activeSessionId) { const sess = examSessions.find(s=>s.id === activeSessionId); if(sess) availableCourses = Array.isArray(sess.availableCourses) && sess.availableCourses.length > 0 ? [...sess.availableCourses] : ["Ders Adı"]; }
                     normalizeAllGenderRecords();
@@ -1485,12 +1673,21 @@
                     const d = JSON.parse(e.target.result);
                     document.getElementById('schoolName').value = d.schoolName || "";
                     document.getElementById('examPeriod').value = d.examPeriod || "";
-                    allStudents = d.allStudents ||[]; examSessions = d.examSessions || []; examRooms = d.examRooms ||[]; activeSessionId = d.activeSessionId || null;
+                    allStudents = d.allStudents ||[];
+                    examSessions = (d.examSessions || []).map(sess => ({
+                        ...sess,
+                        roomProctors: (sess && sess.roomProctors && typeof sess.roomProctors === 'object') ? { ...sess.roomProctors } : {}
+                    }));
+                    examRooms = d.examRooms ||[]; activeSessionId = d.activeSessionId || null;
+                    if (window.CebirciSchoolPool) {
+                        if (Array.isArray(d.teachers) && d.teachers.length > 0) window.CebirciSchoolPool.addTeachers(d.teachers);
+                        if (Array.isArray(d.courseCatalog) && d.courseCatalog.length > 0) window.CebirciSchoolPool.addCourses(d.courseCatalog, { mergeExisting: true });
+                    }
                     distribution = d.currentDistribution || d.distribution ||[];
                     if(activeSessionId) { const sess = examSessions.find(s=>s.id === activeSessionId); if(sess) availableCourses = Array.isArray(sess.availableCourses) && sess.availableCourses.length > 0 ? [...sess.availableCourses] : ["Ders Adı"]; }
                     normalizeAllGenderRecords();
                     recalculateClassCounts(); updateDashboard(); renderClassDatabase(); renderRoomManagement(); renderSessionSelect(); renderExamConfig();
-                    const dataToStore = { schoolName: d.schoolName, examPeriod: d.examPeriod, allStudents, examRooms, examSessions, activeSessionId, currentDistribution: distribution };
+                    const dataToStore = { schoolName: d.schoolName, examPeriod: d.examPeriod, allStudents, examRooms, examSessions, activeSessionId, currentDistribution: distribution, teachers: getPoolTeachers(), courseCatalog: getPoolCourses() };
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToStore));
                     if(distribution.length > 0) {
                         document.getElementById('resultsArea').style.display = 'block';
@@ -1607,7 +1804,11 @@
             const toDeleteIds = snapshotIds.filter(id => !modalIds.includes(id));
             allStudents = allStudents.filter(s => !toDeleteIds.includes(s.id));
             modalTempData.forEach(modS => { const idx = allStudents.findIndex(x => x.id === modS.id); if(idx > -1) allStudents[idx] = modS; else allStudents.push(modS); });
-            recalculateClassCounts(); document.getElementById('studentEditorModal').style.display = 'none'; renderClassDatabase(); updateDashboard(); updateGenderRuleAvailability(); saveData();
+            recalculateClassCounts();
+            if (window.CebirciSchoolPool && Object.keys(groupedClasses).length > 0) {
+                window.CebirciSchoolPool.pruneDeletedClasses(Object.keys(groupedClasses));
+            }
+            document.getElementById('studentEditorModal').style.display = 'none'; renderClassDatabase(); updateDashboard(); updateGenderRuleAvailability(); saveData();
         }
 
         // Tek fiziksel koltuk haritası: önizleme, rapor ve algoritma ortak kullanır.
@@ -1796,6 +1997,10 @@
                         if (Array.isArray(sess.currentDistribution)) {
                             sess.currentDistribution.forEach(d => { if (d.room === oldName) d.room = newName; });
                         }
+                        if (sess.roomProctors && Object.prototype.hasOwnProperty.call(sess.roomProctors, oldName)) {
+                            sess.roomProctors[newName] = sess.roomProctors[oldName];
+                            delete sess.roomProctors[oldName];
+                        }
                     });
                     distribution.forEach(d => { if (d.room === oldName) d.room = newName; });
                 }
@@ -1860,6 +2065,9 @@
                     if (Array.isArray(sess.selectedRoomNames)) {
                         sess.selectedRoomNames = sess.selectedRoomNames.filter(rn => rn !== removedName);
                     }
+                    if (sess.roomProctors && Object.prototype.hasOwnProperty.call(sess.roomProctors, removedName)) {
+                        delete sess.roomProctors[removedName];
+                    }
                 });
                 currentRoomIndex=-1; saveData(); renderRoomManagement();
             }
@@ -1870,11 +2078,27 @@
         function createNewSessionUI() {
             // ID ÜRETİMİ GÜNCELLEMESİ crypto.randomUUID()
             const id = crypto.randomUUID();
-            const defaultCourses = ["Ders Adı"];
+            const poolNames = getPoolCourses().map(c => c.name);
+            const defaultCourses = poolNames.length > 0 ? [...poolNames] : ["Ders Adı"];
             const allCls = Object.keys(groupedClasses).sort(naturalCompareTr);
-            const initExams = {}; allCls.forEach(c => initExams[c] = defaultCourses[0]);
+            const initExams = {};
+            allCls.forEach(c => {
+                const allowed = getEffectiveCoursesForClass(c, null);
+                initExams[c] = allowed[0] || defaultCourses[0];
+            });
             const allRooms = examRooms.map(r => r.name);
-            const newSess = { id: id, examName: "Yeni Sınav " + (examSessions.length + 1), examDate: "", examTime: "1. Ders", availableCourses:[...defaultCourses], selectedClasses:[...allCls], classSpecificExams: initExams, selectedRoomNames: allRooms, currentDistribution: [] };
+            const newSess = {
+                id: id,
+                examName: "Yeni Sınav " + (examSessions.length + 1),
+                examDate: "",
+                examTime: "1. Ders",
+                availableCourses: [...defaultCourses],
+                selectedClasses: [...allCls],
+                classSpecificExams: initExams,
+                selectedRoomNames: allRooms,
+                roomProctors: {},
+                currentDistribution: []
+            };
             examSessions.push(newSess); changeSession(id);
         }
         function deleteSession(targetId) {
@@ -1977,16 +2201,23 @@
 
             renderSessionSelect();
             const sess = getActiveSession();
-            availableCourses = (Array.isArray(sess.availableCourses) && sess.availableCourses.length > 0)
-                ? [...sess.availableCourses]
-                : ["Ders Adı"];
+            if (!sess.roomProctors || typeof sess.roomProctors !== 'object') sess.roomProctors = {};
+            if (!sess.classSpecificExams || typeof sess.classSpecificExams !== 'object') sess.classSpecificExams = {};
+
+            const poolCourses = getPoolCourses();
+            const poolTeachers = getPoolTeachers();
+            const poolNames = poolCourses.map(c => c.name);
+            availableCourses = poolNames.length > 0
+                ? [...poolNames]
+                : (Array.isArray(sess.availableCourses) && sess.availableCourses.length > 0 ? [...sess.availableCourses] : ["Ders Adı"]);
             sess.availableCourses = [...availableCourses];
 
             const card1 = document.createElement('div');
             card1.className = 'exam-step-card step-blue';
 
-            let coursesHtml = '';
-            availableCourses.forEach((c,i)=> coursesHtml+=`<div class="course-chip"><input type="text" value="${escapeHTML(c)}" onchange="updCourse(${i},this.value,this)" onkeydown="if(event.key==='Enter'){this.blur();}"><button class="chip-x" title="Dersi kaldır" onclick="remCourse(${i})">×</button></div>`);
+            const poolSummaryLabel = poolCourses.length > 0
+                ? `Ders Havuzunda <strong>${poolCourses.length} ders</strong> kayıtlı (2. Adımda her şube yalnızca kendi seviye/şubesine uygun dersleri görür).`
+                : `Ders Havuzu boş. Hazır MEB paketlerini eklemek için <strong>Ders Havuzunu Yönet</strong> butonunu kullanabilir veya aşağıdan hızlı ders ekleyebilirsiniz.`;
 
             card1.innerHTML = `
                 <div class="exam-step-header"><span>\uD83D\uDCDD</span> 1. Adım: Sınav Bilgileri ve Dersler</div>
@@ -1997,10 +2228,18 @@
                         <div><label>Saat</label><select id="examTime" value="${escapeHTML(sess.examTime||'')}" onchange="saveData()"><option>1. Ders</option><option>2. Ders</option><option>3. Ders</option><option>4. Ders</option><option>5. Ders</option><option>6. Ders</option><option>7. Ders</option><option>8. Ders</option></select></div>
                     </div>
                     <div style="margin-top:12px;">
-                        <label>Dersler</label>
-                        <div class="course-input-group" id="courseInputsContainer">${coursesHtml}</div>
-                        <button class="btn btn-green btn-sm" onclick="addCourse()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Ders Ekle</button>
-                        <div id="capacityInfoBar" style="display:none;"></div>
+                        <label>Ders Havuzu &amp; Hızlı Ders Ekleme</label>
+                        <div class="course-pool-bar">
+                            <div class="course-pool-info">
+                                <span>${poolSummaryLabel}</span>
+                                <button type="button" class="btn btn-green btn-sm" onclick="openSchoolPool('courses')">Ders Havuzunu Yönet</button>
+                            </div>
+                            <div class="course-quick-add">
+                                <input type="text" id="quickExamCourseInput" placeholder="Hızlı ders adı yazın..." onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCourseToPool();}">
+                                <button type="button" class="btn btn-blue btn-sm" onclick="quickAddCourseToPool()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Ekle</button>
+                            </div>
+                        </div>
+                        <div id="capacityInfoBar" class="capacity-info-bar" style="display:none;"></div>
                     </div>
                 </div>
             `;
@@ -2015,12 +2254,21 @@
                 let gradeTotal = 0; grades[g].forEach(cls => { gradeTotal += (groupedClasses[cls] || 0); });
                 const gCss = gradeCssKey(g);
                 const allGroupSelected = grades[g].every(cls => sess.selectedClasses.includes(cls));
-                let colHtml = `<div class="grade-col g-${gCss}"><div class="grade-head"><label><input type="checkbox" class="exam-grade-master" data-grade="${escapeHTML(gCss)}" ${allGroupSelected?'checked':''} onchange="toggleGradeGroup(this,'${escapeHTML(gCss)}')">${escapeHTML(formatGradePlural(g))} <span class="cnt">(${gradeTotal})</span></label></div>`;
+                const gradeAllowedCourses = getEffectiveCoursesForGrade(g, grades[g], sess);
+                const bulkOpts = `<option value="">Toplu ders ata...</option>` + gradeAllowedCourses.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+
+                let colHtml = `<div class="grade-col g-${gCss}"><div class="grade-head"><label><input type="checkbox" class="exam-grade-master" data-grade="${escapeHTML(gCss)}" ${allGroupSelected?'checked':''} onchange="toggleGradeGroup(this,'${escapeHTML(gCss)}')">${escapeHTML(formatGradePlural(g))} <span class="cnt">(${gradeTotal})</span></label><select class="grade-subject-bulk" title="Bu seviyedeki tüm şubelere aynı dersi ata" onchange="assignGradeSubject(this, '${escapeHTML(g)}')">${bulkOpts}</select></div>`;
                 grades[g].forEach(cls=>{
-                    const sel = sess.selectedClasses.includes(cls); const sc = (sess.classSpecificExams && sess.classSpecificExams[cls]) || availableCourses[0];
-                    const opts = availableCourses.map(c=>`<option value="${escapeHTML(c)}" ${c===sc?'selected':''}>${escapeHTML(c)}</option>`).join("");
+                    const sel = sess.selectedClasses.includes(cls);
+                    const allowedCourses = getEffectiveCoursesForClass(cls, sess);
+                    let sc = sess.classSpecificExams[cls];
+                    if (!sc || !allowedCourses.includes(sc)) {
+                        sc = allowedCourses[0] || "Ders Adı";
+                        sess.classSpecificExams[cls] = sc;
+                    }
+                    const opts = allowedCourses.map(c=>`<option value="${escapeHTML(c)}" ${c===sc?'selected':''}>${escapeHTML(c)}</option>`).join("");
                     const clsCount = groupedClasses[cls] || 0;
-                    colHtml += `<div class="class-row"><label class="class-check"><input type="checkbox" class="exam-cls-chk gg-${gCss}" data-class="${escapeHTML(cls)}" value="${escapeHTML(cls)}" ${sel?'checked':''} onchange="syncClassToRoom(this); syncExamMasterCheckboxes(); saveData()">${escapeHTML(cls)} <span class="cnt">(${clsCount})</span></label><select class="class-subject" data-class="${escapeHTML(cls)}" onchange="saveData()">${opts}</select></div>`;
+                    colHtml += `<div class="class-row"><label class="class-check"><input type="checkbox" class="exam-cls-chk gg-${gCss}" data-class="${escapeHTML(cls)}" value="${escapeHTML(cls)}" ${sel?'checked':''} onchange="syncClassToRoom(this); syncExamMasterCheckboxes(); saveData()">${escapeHTML(cls)} <span class="cnt">(${clsCount})</span></label><select class="class-subject" data-class="${escapeHTML(cls)}" data-grade="${escapeHTML(g)}" onchange="saveData()">${opts}</select></div>`;
                 });
                 classesHtml += colHtml + "</div>";
             });
@@ -2037,38 +2285,89 @@
             card3.className = 'exam-step-card step-orange';
 
             let roomsHtml = '';
-            const selRooms = sess.selectedRoomNames ||[];
+            const selRooms = sess.selectedRoomNames || [];
             const allRoomsSelected = examRooms.length > 0 && examRooms.every(room => selRooms.includes(room.name));
-            examRooms.forEach(room => {
+            const teacherKeySet = new Set(poolTeachers.map(t => String(t.name || '').trim().toLocaleLowerCase('tr-TR')));
+
+            examRooms.forEach((room, rIdx) => {
                 const isChecked = selRooms.includes(room.name);
-                roomsHtml += `<label class="exam-room-item"><input type="checkbox" class="exam-room-chk" data-room="${escapeHTML(room.name)}" value="${escapeHTML(room.name)}" ${isChecked?'checked':''} onchange="syncExamMasterCheckboxes(); saveData()"> <span class="room-name">${escapeHTML(room.name)}</span> <span class="room-cap">(Kap: ${room.capacity})</span></label>`;
+                const assignedProctor = String(sess.roomProctors[room.name] || '').trim();
+                let proctorOpts = `<option value="">Gözetmen Seçilmedi</option>`;
+                poolTeachers.forEach(t => {
+                    const lbl = t.branch ? `${t.name} (${t.branch})` : t.name;
+                    const selectedAttr = assignedProctor && assignedProctor.toLocaleLowerCase('tr-TR') === t.name.toLocaleLowerCase('tr-TR') ? 'selected' : '';
+                    proctorOpts += `<option value="${escapeHTML(t.name)}" ${selectedAttr}>${escapeHTML(lbl)}</option>`;
+                });
+                if (assignedProctor && !teacherKeySet.has(assignedProctor.toLocaleLowerCase('tr-TR'))) {
+                    proctorOpts += `<option value="${escapeHTML(assignedProctor)}" selected>${escapeHTML(assignedProctor)} (Özel)</option>`;
+                }
+                proctorOpts += `<option value="__CUSTOM__">+ Özel İsim Yaz...</option>`;
+
+                roomsHtml += `
+                    <div class="exam-room-item ${isChecked ? '' : 'is-unchecked'}" data-room-card="${escapeHTML(room.name)}">
+                        <label class="exam-room-top">
+                            <input type="checkbox" class="exam-room-chk" data-room="${escapeHTML(room.name)}" value="${escapeHTML(room.name)}" ${isChecked?'checked':''} onchange="syncExamMasterCheckboxes(); saveData()">
+                            <span class="room-name">${escapeHTML(room.name)}</span>
+                            <span class="room-cap">(Kap: ${room.capacity})</span>
+                        </label>
+                        <div class="exam-room-proctor">
+                            <select class="exam-room-proctor-sel" data-room="${escapeHTML(room.name)}" data-ridx="${rIdx}" ${isChecked ? '' : 'disabled'} onchange="handleRoomProctorChange(this)" aria-label="${escapeHTML(room.name)} gözetmeni">${proctorOpts}</select>
+                            <div class="exam-room-proctor-custom" id="customProctorBox_${rIdx}" hidden>
+                                <input type="text" id="customProctorInput_${rIdx}" placeholder="Adı Soyadı" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCustomProctor(${rIdx});}else if(event.key==='Escape'){cancelCustomProctor(${rIdx});}">
+                                <button type="button" class="btn btn-blue btn-sm" title="Kaydet" onclick="applyCustomProctor(${rIdx})">✓</button>
+                                <button type="button" class="btn btn-outline btn-sm" title="İptal" onclick="cancelCustomProctor(${rIdx})">✕</button>
+                            </div>
+                            <div class="proctor-conflict-hint">\u26A0\uFE0F Aynı öğretmen başka bir seçili salonda da görevli</div>
+                        </div>
+                    </div>
+                `;
             });
 
+            const teacherCountNote = poolTeachers.length > 0 ? ` (${poolTeachers.length})` : '';
             card3.innerHTML = `
-                <div class="exam-step-header"><span>\uD83C\uDFEB</span> 3. Adım: Sınav Yapılacak Salonlar</div>
+                <div class="exam-step-header"><span>\uD83C\uDFEB</span> 3. Adım: Sınav Yapılacak Salonlar ve Gözetmenler</div>
                 <div class="exam-step-body">
-                    <div><label class="check-all"><input type="checkbox" id="chkAllExamRooms" onchange="toggleAllExamRooms(this)" ${allRoomsSelected?'checked':''}> Tüm Salonları Seç/Kaldır</label></div>
+                    <div class="room-master-controls">
+                        <div class="room-master-checks">
+                            <label class="check-all"><input type="checkbox" id="chkAllExamRooms" onchange="toggleAllExamRooms(this)" ${allRoomsSelected?'checked':''}> Tüm Salonları Seç/Kaldır</label>
+                            <label class="check-all"><input type="checkbox" id="chkOnlyExamClassRooms" onchange="toggleOnlyExamClassRooms(this)"> Sadece Sınavı Olan Sınıfların Salonlarını Seç</label>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="openSchoolPool('teachers')">Öğretmen Havuzunu Yönet${teacherCountNote}</button>
+                    </div>
+                    <div id="roomCapacityInfoBar" class="capacity-info-bar"></div>
                     <div id="roomSelectionArea" class="exam-room-select-grid">${roomsHtml}</div>
                 </div>
             `;
             container.appendChild(card3);
 
             document.getElementById('examTime').value = sess.examTime;
-            document.getElementById('capacityInfoBar').style.display = 'flex';
+            document.querySelectorAll('.capacity-info-bar').forEach(b => { b.style.display = 'flex'; });
 
+            syncExamMasterCheckboxes();
             updateCapacityInfo();
+            updateProctorConflictIndicators();
             renderDistSummary();
         }
 
         function updateCapacityInfo() {
-            const bar = document.getElementById('capacityInfoBar'); if (!bar) return;
+            const bars = document.querySelectorAll('.capacity-info-bar');
+            if (!bars.length) return;
             let totalStudents = 0; document.querySelectorAll('.exam-cls-chk:checked').forEach(chk => { const cls = chk.value; totalStudents += (groupedClasses[cls] || 0); });
             let totalCapacity = 0; document.querySelectorAll('.exam-room-chk:checked').forEach(chk => { const rName = chk.value; const room = examRooms.find(r => r.name === rName); if (room) totalCapacity += room.capacity; });
             const diff = totalCapacity - totalStudents;
             let html = `<span>\uD83D\uDC65 Seçili Öğrenci: ${totalStudents}</span><span>\uD83E\uDE91 Salon Kapasitesi: ${totalCapacity}</span>`;
-            if (diff < 0) { bar.className = 'status-err'; html += `<span>\u26A0\uFE0F YETERSİZ (${diff})</span>`; } else { bar.className = 'status-ok'; html += `<span>\u2705 YETERLİ (+${diff})</span>`; }
-            bar.innerHTML = html;
+            const statusClass = diff < 0 ? 'status-err' : 'status-ok';
+            html += diff < 0 ? `<span>\u26A0\uFE0F YETERSİZ (${diff})</span>` : `<span>\u2705 YETERLİ (+${diff})</span>`;
+            bars.forEach(bar => {
+                bar.className = `capacity-info-bar ${statusClass}`;
+                bar.innerHTML = html;
+            });
         }
+
+        function normalizeRoomMatchKey(val) {
+            return String(val || '').trim().toLocaleLowerCase('tr-TR');
+        }
+
         function syncExamMasterCheckboxes() {
             document.querySelectorAll('.exam-grade-master').forEach(master => {
                 const col = master.closest ? master.closest('.grade-col') : null;
@@ -2078,16 +2377,65 @@
                     : [...document.querySelectorAll(`.gg-${g}`)];
                 master.checked = items.length > 0 && items.every(c => c.checked);
             });
+
+            const rItems = [...document.querySelectorAll('.exam-room-chk')];
+            rItems.forEach(chk => {
+                const card = chk.closest('.exam-room-item');
+                if (card) {
+                    card.classList.toggle('is-unchecked', !chk.checked);
+                    const sel = card.querySelector('.exam-room-proctor-sel');
+                    if (sel) sel.disabled = !chk.checked;
+                    const customBox = card.querySelector('.exam-room-proctor-custom');
+                    if (customBox && !chk.checked) customBox.hidden = true;
+                }
+            });
+
             const allRoomsMaster = document.getElementById('chkAllExamRooms');
             if (allRoomsMaster) {
-                const rItems = [...document.querySelectorAll('.exam-room-chk')];
                 allRoomsMaster.checked = rItems.length > 0 && rItems.every(c => c.checked);
             }
+
+            const onlyExamMaster = document.getElementById('chkOnlyExamClassRooms');
+            if (onlyExamMaster) {
+                const selectedClassKeys = new Set(
+                    [...document.querySelectorAll('.exam-cls-chk:checked')].map(c => normalizeRoomMatchKey(c.value))
+                );
+                const matchingRooms = rItems.filter(r => selectedClassKeys.has(normalizeRoomMatchKey(r.value)));
+                const checkedRooms = rItems.filter(r => r.checked);
+                onlyExamMaster.checked =
+                    matchingRooms.length > 0 &&
+                    checkedRooms.length === matchingRooms.length &&
+                    matchingRooms.every(r => r.checked);
+            }
+
+            updateProctorConflictIndicators();
         }
+
+        function toggleOnlyExamClassRooms(cb) {
+            const isChecked = cb.checked;
+            const selectedClassKeys = new Set(
+                [...document.querySelectorAll('.exam-cls-chk:checked')].map(c => normalizeRoomMatchKey(c.value))
+            );
+            const rItems = [...document.querySelectorAll('.exam-room-chk')];
+            if (isChecked) {
+                rItems.forEach(r => {
+                    r.checked = selectedClassKeys.has(normalizeRoomMatchKey(r.value));
+                });
+            } else {
+                rItems.forEach(r => {
+                    if (selectedClassKeys.has(normalizeRoomMatchKey(r.value))) {
+                        r.checked = false;
+                    }
+                });
+            }
+            syncExamMasterCheckboxes();
+            saveData();
+        }
+
         function syncClassToRoom(checkbox, skipMasterSync = false) {
-            const className = checkbox.value;
+            const classKey = normalizeRoomMatchKey(checkbox.value);
             const isChecked = checkbox.checked;
-            const roomCheckbox = [...document.querySelectorAll('.exam-room-chk')].find(el => el.value === className);
+            const roomCheckbox = [...document.querySelectorAll('.exam-room-chk')].find(el => normalizeRoomMatchKey(el.value) === classKey);
             if(roomCheckbox) roomCheckbox.checked = isChecked;
             if (!skipMasterSync) syncExamMasterCheckboxes();
         }
@@ -2102,96 +2450,138 @@
             syncExamMasterCheckboxes();
             saveData();
         }
+        function assignGradeSubject(selectEl, gradeKey) {
+            const chosen = selectEl.value;
+            if (!chosen) return;
+            const col = selectEl.closest('.grade-col');
+            if (col) {
+                col.querySelectorAll('.class-subject').forEach(sel => {
+                    const hasOpt = [...sel.options].some(o => o.value === chosen);
+                    if (hasOpt) sel.value = chosen;
+                });
+            }
+            selectEl.value = '';
+            saveData();
+        }
         function toggleAllExamRooms(cb){
             const isChecked = cb.checked;
             document.querySelectorAll('.exam-room-chk').forEach(c => c.checked = isChecked);
             syncExamMasterCheckboxes();
             saveData();
         }
-        function addCourse(){
-            let idx = availableCourses.length + 1;
-            let newCourse = "Yeni Ders " + idx;
-            while (availableCourses.includes(newCourse)) {
-                idx++;
-                newCourse = "Yeni Ders " + idx;
-            }
-            availableCourses.push(newCourse);
-            const sess = getActiveSession();
-            if(sess) {
-                sess.availableCourses = [...availableCourses];
-                if(!sess.classSpecificExams) sess.classSpecificExams = {};
-                Object.keys(groupedClasses).forEach(cls => {
-                    if(!sess.classSpecificExams[cls]) sess.classSpecificExams[cls] = availableCourses[0];
-                });
-            }
-            renderExamConfig();
-            saveData();
-            const inputs = document.querySelectorAll('#courseInputsContainer input[type="text"]');
-            const lastInput = inputs[inputs.length - 1];
-            if (lastInput) {
-                lastInput.focus();
-                lastInput.select();
-            }
-        }
-        function remCourse(i){
-            if (availableCourses.length <= 1) {
-                alert('En az bir ders bulunmalıdır.');
-                return;
-            }
-            const removed = availableCourses[i];
-            availableCourses.splice(i,1);
-            const fallback = availableCourses[0];
-            const sess = getActiveSession();
-            if (sess) {
-                sess.availableCourses = [...availableCourses];
-                if (sess.classSpecificExams) {
-                    Object.keys(sess.classSpecificExams).forEach(c => {
-                        if (sess.classSpecificExams[c] === removed) sess.classSpecificExams[c] = fallback;
-                    });
-                }
-            }
-            renderExamConfig();
-            saveData();
-        }
-        function updCourse(i, v, inputEl){
-            if (i < 0 || i >= availableCourses.length) return;
-            const val = String(v || '').trim();
+
+        function quickAddCourseToPool() {
+            const inp = document.getElementById('quickExamCourseInput');
+            if (!inp) return;
+            const val = String(inp.value || '').trim();
             if (!val) {
-                alert('Ders adı boş olamaz.');
-                if (inputEl) inputEl.value = availableCourses[i];
-                else renderExamConfig();
+                inp.focus();
                 return;
             }
-            const old = availableCourses[i];
-            if (val === old) {
-                if (inputEl) inputEl.value = val;
-                return;
-            }
-            availableCourses[i] = val;
-            const sess = getActiveSession();
-            if (sess) {
-                sess.availableCourses = [...availableCourses];
-                if (sess.classSpecificExams) {
-                    Object.keys(sess.classSpecificExams).forEach(c => {
-                        if (sess.classSpecificExams[c] === old) sess.classSpecificExams[c] = val;
-                    });
+            if (window.CebirciSchoolPool) {
+                const res = window.CebirciSchoolPool.addCourse({ name: val, grades: [], classes: [] });
+                if (!res.ok && !res.exists) {
+                    alert(res.error || 'Ders eklenemedi.');
+                    return;
                 }
             }
-            if (inputEl) {
-                inputEl.value = val;
-                document.querySelectorAll('.class-subject').forEach(sel => {
-                    const cls = sel.dataset.class;
-                    const targetVal = (sess && sess.classSpecificExams && sess.classSpecificExams[cls])
-                        || (sel.value === old ? val : sel.value)
-                        || availableCourses[0];
-                    sel.innerHTML = availableCourses.map(c =>
-                        `<option value="${escapeHTML(c)}" ${c === targetVal ? 'selected' : ''}>${escapeHTML(c)}</option>`
-                    ).join('');
-                });
-            } else {
-                renderExamConfig();
-            }
+            inp.value = '';
+            renderExamConfig();
             saveData();
+        }
+
+        function handleRoomProctorChange(sel) {
+            const rIdx = sel.dataset.ridx;
+            const rName = sel.dataset.room;
+            const customBox = document.getElementById(`customProctorBox_${rIdx}`);
+            const customInp = document.getElementById(`customProctorInput_${rIdx}`);
+            if (sel.value === '__CUSTOM__') {
+                if (customBox) customBox.hidden = false;
+                if (customInp) {
+                    customInp.value = '';
+                    customInp.focus();
+                }
+                return;
+            }
+            if (customBox) customBox.hidden = true;
+            const sess = getActiveSession();
+            if (sess) {
+                if (!sess.roomProctors) sess.roomProctors = {};
+                if (sel.value) sess.roomProctors[rName] = sel.value;
+                else delete sess.roomProctors[rName];
+            }
+            updateProctorConflictIndicators();
+            saveData();
+        }
+
+        function applyCustomProctor(rIdx) {
+            const customInp = document.getElementById(`customProctorInput_${rIdx}`);
+            const customBox = document.getElementById(`customProctorBox_${rIdx}`);
+            const sel = document.querySelector(`.exam-room-proctor-sel[data-ridx="${rIdx}"]`);
+            if (!customInp || !sel) return;
+            const name = String(customInp.value || '').trim();
+            if (!name) {
+                cancelCustomProctor(rIdx);
+                return;
+            }
+            const rName = sel.dataset.room;
+            const sess = getActiveSession();
+            if (sess) {
+                if (!sess.roomProctors) sess.roomProctors = {};
+                sess.roomProctors[rName] = name;
+            }
+            if (customBox) customBox.hidden = true;
+            let existingOpt = [...sel.options].find(o => o.value && o.value !== '__CUSTOM__' && o.value.toLocaleLowerCase('tr-TR') === name.toLocaleLowerCase('tr-TR'));
+            if (!existingOpt) {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = `${name} (Özel)`;
+                const customOpt = [...sel.options].find(o => o.value === '__CUSTOM__');
+                sel.insertBefore(opt, customOpt || null);
+                sel.value = name;
+            } else {
+                sel.value = existingOpt.value;
+                if (sess && sess.roomProctors) sess.roomProctors[rName] = existingOpt.value;
+            }
+            updateProctorConflictIndicators();
+            saveData();
+        }
+
+        function cancelCustomProctor(rIdx) {
+            const customBox = document.getElementById(`customProctorBox_${rIdx}`);
+            const sel = document.querySelector(`.exam-room-proctor-sel[data-ridx="${rIdx}"]`);
+            if (customBox) customBox.hidden = true;
+            if (sel) {
+                const sess = getActiveSession();
+                const prev = (sess && sess.roomProctors && sess.roomProctors[sel.dataset.room]) || '';
+                sel.value = prev;
+            }
+        }
+
+        function updateProctorConflictIndicators() {
+            const counts = new Map();
+            const cards = [...document.querySelectorAll('.exam-room-item[data-room-card]')];
+            cards.forEach(card => {
+                const chk = card.querySelector('.exam-room-chk');
+                const sel = card.querySelector('.exam-room-proctor-sel');
+                if (!chk || !chk.checked || !sel) return;
+                const val = sel.value === '__CUSTOM__' ? '' : String(sel.value || '').trim();
+                if (!val) return;
+                const key = val.toLocaleLowerCase('tr-TR');
+                counts.set(key, (counts.get(key) || 0) + 1);
+            });
+            cards.forEach(card => {
+                const chk = card.querySelector('.exam-room-chk');
+                const sel = card.querySelector('.exam-room-proctor-sel');
+                let hasConflict = false;
+                if (chk && chk.checked && sel) {
+                    const val = sel.value === '__CUSTOM__' ? '' : String(sel.value || '').trim();
+                    if (val && (counts.get(val.toLocaleLowerCase('tr-TR')) || 0) > 1) {
+                        hasConflict = true;
+                    }
+                }
+                card.classList.toggle('has-proctor-conflict', hasConflict);
+            });
         }
 
         function checkGradeSideBySideConstraint(cb) {
@@ -3044,9 +3434,34 @@
             const leftoverRows=result.leftovers.map(s=>[student(s),esc(s.fixedRoom||'Yok'),esc(s.fixedSeat??'Yok')]);
             const placed=result.buckets.reduce((n,r)=>n+r.placed.filter(Boolean).length,0);
             const sess=getActiveSession();
-            const issueCount=leftoverRows.length+Object.values(sections).reduce((n,rows)=>n+rows.length,0);
+            const roomProctors = (sess && sess.roomProctors && typeof sess.roomProctors === 'object') ? sess.roomProctors : {};
+            const proctorUsage = new Map();
+            const proctorRows = [];
+            let hasAnyProctor = false;
+            [...result.buckets].sort((a,b)=>naturalCompareTr(a.name,b.name)).forEach(r => {
+                const pName = String(roomProctors[r.name] || '').trim();
+                if (pName) {
+                    hasAnyProctor = true;
+                    const key = pName.toLocaleLowerCase('tr-TR');
+                    if (!proctorUsage.has(key)) proctorUsage.set(key, { name: pName, rooms: [] });
+                    proctorUsage.get(key).rooms.push(r.name);
+                }
+                const stuCount = r.placed.filter(Boolean).length;
+                proctorRows.push([esc(r.name), pName ? esc(pName) : '<span class="muted">Atanmadı</span>', String(stuCount)]);
+            });
+            const proctorConflictNotes = [];
+            proctorUsage.forEach(entry => {
+                if (entry.rooms.length > 1) {
+                    proctorConflictNotes.push(`${entry.name} (${entry.rooms.join(', ')})`);
+                }
+            });
+            const proctorSectionHtml = hasAnyProctor
+                ? `<section><h2>Salon Gözetmen Görevlendirmeleri (${proctorRows.length})</h2>${proctorConflictNotes.length ? `<p style="color:#b91c1c;font-weight:bold;">\u26A0\uFE0F Gözetmen Çakışması: ${esc(proctorConflictNotes.join(' · '))}</p>` : '<p class="ok">Gözetmen çakışması yok.</p>'}${table(['Salon','Gözetmen','Yerleşen Öğrenci'], proctorRows)}</section>`
+                : '';
+            const issueCount=leftoverRows.length+Object.values(sections).reduce((n,rows)=>n+rows.length,0)+proctorConflictNotes.length;
             const created=new Date().toLocaleString('tr-TR');
             const body=`<h1>Dağıtım Kontrol Raporu</h1>${optimizationSummary(result.optimization,result.conflicts?.rowRepeat||0)}<p><b>${esc(document.getElementById('schoolName').value)}</b><br>${esc(sess?.examName||'Sınav')} \u00B7 ${esc(sess?.examDate||'')} ${esc(sess?.examTime||'')}<br>Oluşturulma: ${esc(created)}</p><div class="summary">Yerleşen: <b>${placed} / ${placed+leftoverRows.length}</b> \u00B7 Açıkta: <b>${leftoverRows.length}</b> \u00B7 Salon: <b>${result.buckets.length}</b></div><p class="muted">Bu rapor, dağıtımın tamamlandığı andaki yerleşimi ve seçili kuralları gösterir. Ayar veya öğrenci bilgileri değiştiğinde güncel rapor için dağıtımı yeniden başlatın.</p>
+                ${proctorSectionHtml}
                 ${section('Açıkta kalan öğrenciler',['Öğrenci / Sınıf / Ders','Sabit salon','Sabit sıra'],leftoverRows,true,'Listelenen öğrenciler bu dağıtımda yerleştirilemedi. Kapasite ve yerleşim kısıtları kontrol edilmelidir; öğrenci bazında kesin neden belirlenmemiştir.')}
                 ${section('Yan yana seviye çakışmaları',['Salon','Birinci öğrenci','İkinci öğrenci'],sections.side,flags.side,'Aynı seviyede ve aynı dersten sınava giren yan yana öğrenciler.')}
                 ${section('Kız\u2013erkek yan yana yerleşimler',['Salon','Birinci öğrenci','İkinci öğrenci'],sections.gender,flags.gender)}
@@ -3179,9 +3594,12 @@
             if(distribution.length===0){ container.innerHTML="Sonuç yok"; return; }
 
             if(type==='salon'){
+                const sess = getActiveSession();
                 const rooms =[...new Set(distribution.map(d=>d.room))].sort(naturalCompareTr);
                 rooms.forEach(rName=>{
                     const escapedRName = escapeHTML(rName);
+                    const proctor = String(sess?.roomProctors?.[rName] || '').trim();
+                    const escapedProctor = escapeHTML(proctor);
                     const list = distribution.filter(d=>d.room===rName).sort((a,b)=>a.seat-b.seat);
                     let rData = examRooms.find(r=>r.name===rName) || {layout:'double', groupCount:3, groupRowCounts:[5,5,5], useTeacherDesk: false, teacherDeskPosition: 'left'};
                     if(!rData.groupRowCounts) rData.groupRowCounts=[10,10,10];
@@ -3211,7 +3629,8 @@
                         roomTopBar = `<div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items:flex-start;">${emptySpc}<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">${tahtaHtml}${tDeskHtml}</div>${emptySpc}</div>`;
                     }
 
-                    const header = `<div style="border-bottom:2px solid #000; padding-bottom:5px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:end;"><div style="font-weight:bold; font-size:1.1rem;">${schoolName}</div><div style="text-align:center;"><div style="font-weight:bold;">${examName}</div><div style="font-size:0.8rem;">${examDate} ${examTime}</div></div><div style="border:2px solid #000; padding:5px 10px; font-weight:bold; font-size:1.2rem;">SALON: ${escapedRName}</div></div>${teacherView ? '' : roomTopBar}`;
+                    const proctorHeaderHtml = proctor ? `<div style="font-size:0.78rem; font-weight:600; margin-top:2px;">Gözetmen: ${escapedProctor}</div>` : '';
+                    const header = `<div style="border-bottom:2px solid #000; padding-bottom:5px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:end;"><div style="font-weight:bold; font-size:1.1rem;">${schoolName}</div><div style="text-align:center;"><div style="font-weight:bold;">${examName}</div><div style="font-size:0.8rem;">${examDate} ${examTime}</div>${proctorHeaderHtml}</div><div style="border:2px solid #000; padding:5px 10px; font-weight:bold; font-size:1.2rem;">SALON: ${escapedRName}</div></div>${teacherView ? '' : roomTopBar}`;
 
                     let layout = `<div style="display:flex; flex-direction:${teacherView?'row-reverse':'row'}; justify-content:space-between; gap:50px;">`;
                     let curSeat = 1; const printMap = seatGeometry(rData).byPosition;
@@ -3225,9 +3644,9 @@
                                 curSeat = printMap[`${g}:${r}:${s}`];
                                 const stu = list.find(x=>x.seat===curSeat);
                                 const stuGenderText = stu ? (normalizeGenderCode(stu.gender) || '-') : '-';
-                                const cont = stu ? `<div style="margin-top:20px; padding:0 4px; text-align:center; line-height:1.2; overflow:hidden;"><div style="font-weight:bold; font-size:0.6rem; margin-bottom:2px;">${escapeHTML(stu.name)} ${escapeHTML(stu.surname)} <span style="font-weight:normal;">(${escapeHTML(stuGenderText)})</span></div><div style="font-size:0.7rem;">${escapeHTML(stu.fullClass)} - ${escapeHTML(stu.id)}</div></div>` : '';
-                                const headerInfo = stu ? `<span style="font-weight:normal; font-size:0.6rem;">${escapeHTML(stu.examSubject)}</span>` : '';
-                                rowHtml += `<div style="flex:1; position:relative; border-right:${s===(teacherView?1:0)&&seats>1?'1px solid #000':'none'};"><div style="position:absolute; top:0; left:0; padding:1px 5px; background:#ddd; border-bottom:1px solid #000; border-right:1px solid #000; font-size:0.8rem; font-weight:bold;">${curSeat}</div><div style="position:absolute; top:2px; right:4px; text-align:right;">${headerInfo}</div>${cont}${stu ? '<div style="position:absolute; bottom:2px; left:4px; right:4px; text-align:left; font-size:7px; line-height:8px; font-weight:normal; white-space:nowrap;">İmza:.............</div>' : ''}</div>`;
+                                const cont = stu ? `<div style="margin-top:22px; padding:0 4px; text-align:center; line-height:1.2; overflow:hidden;"><div style="font-weight:bold; font-size:0.6rem; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(stu.name)} ${escapeHTML(stu.surname)} <span style="font-weight:normal;">(${escapeHTML(stuGenderText)})</span></div><div style="font-size:0.68rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(stu.fullClass)} - ${escapeHTML(stu.id)}</div></div>` : '';
+                                const headerInfo = stu ? `<span style="font-weight:normal; font-size:0.58rem;">${escapeHTML(stu.examSubject)}</span>` : '';
+                                rowHtml += `<div style="flex:1; min-width:0; position:relative; border-right:${s===(teacherView?1:0)&&seats>1?'1px solid #000':'none'};"><div style="position:absolute; top:0; left:0; padding:1px 5px; background:#ddd; border-bottom:1px solid #000; border-right:1px solid #000; font-size:0.8rem; font-weight:bold;">${curSeat}</div><div style="position:absolute; top:2px; left:28px; right:4px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">${headerInfo}</div>${cont}${stu ? '<div style="position:absolute; bottom:2px; left:4px; right:4px; text-align:left; font-size:7px; line-height:8px; font-weight:normal; white-space:nowrap;">İmza:.............</div>' : ''}</div>`;
                                 curSeat++;
                             }
                             layout += rowHtml + "</div>";
@@ -3251,7 +3670,10 @@
                             .map(([grade,count])=>`[ <strong>${escapeHTML(formatGradeSingular(grade))}</strong> ${escapeHTML(subject)}: <strong>${count}</strong> ]`)
                             .join(' '));
                     const summ=subjectGroups.map((group,index)=>`<span style="${index>0?'color:#2563eb; font-style:italic;':''}">${group}</span>`).join(' <span style="margin:0 10px;">|</span> ');
-                    const foot = `<div style="margin-top:15px; border:1px solid #000; padding:5px; font-size:0.75rem; text-align:left; font-weight:normal;">${summ}</div><div style="margin-top:10px; text-align:right; font-size:0.8rem;">Gözetmen İmza</div>`;
+                    const proctorSignHtml = proctor
+                        ? `<strong>Gözetmen:</strong> ${escapedProctor} &nbsp;&nbsp;&nbsp; İmza: ................`
+                        : `Gözetmen İmza`;
+                    const foot = `<div style="margin-top:15px; border:1px solid #000; padding:5px; font-size:0.75rem; text-align:left; font-weight:normal;">${summ}</div><div style="margin-top:10px; text-align:right; font-size:0.8rem;">${proctorSignHtml}</div>`;
                     container.innerHTML += `<div class="page-break print-section-landscape" style="margin-bottom:50px;">${header}${layout}${teacherView ? `<div style="margin-top:10px;">${roomTopBar}</div>` : ''}${foot}</div>`;
                 });
             } else {
@@ -3259,9 +3681,17 @@
                 cls.forEach(c=>{
                     const escapedC = escapeHTML(c);
                     const list = distribution.filter(d=>d.fullClass===c).sort((a,b)=>naturalCompareTr(a.id, b.id));
-                    let h = `<div class="page-break print-section-portrait" style="margin-bottom:30px;"><div style="text-align:center; border: 2px solid #333; padding: 4px; margin-bottom: 10px; background-color: #f8f8f8; border-radius: 4px;"><h3 style="margin:0; font-size:13px;">${uppercaseSchoolName} SINAV YERLERİ LİSTESİ </h3><div style="font-size:18px; font-weight:900; margin-top:5px; color:#000;">SINIF: ${escapedC}</div></div><table style="width:100%; border-collapse:collapse; font-size:0.85rem; border:1px solid #000;" border="1"><thead><tr style="background-color: #f0f0f0;"><th style="width:40px; text-align:center; padding:3px; border:1px solid #000;">Sıra</th><th style="width:60px; padding:3px; border:1px solid #000;">No</th><th style="padding:3px; border:1px solid #000;">Ad Soyad</th><th style="text-align:center; padding:3px; border:1px solid #000;">Cinsiyet</th><th style="font-weight:bold; padding:3px; border:1px solid #000;">Sınav Yeri</th><th style="padding:3px; border:1px solid #000;">Ders</th></tr></thead><tbody>`;
-                    list.forEach((s, index) => { const gText = normalizeGenderCode(s.gender) || '-'; h += `<tr><td style="text-align:center; font-weight:bold; padding:3px; border:1px solid #000;">${index + 1}</td><td style="padding:3px; border:1px solid #000;">${escapeHTML(s.id)}</td><td style="padding:3px; border:1px solid #000;">${escapeHTML(s.name)} ${escapeHTML(s.surname)}</td><td style="text-align:center; padding:3px; border:1px solid #000;">${escapeHTML(gText)}</td><td style="font-weight:bold; text-align:left; padding:3px; border:1px solid #000;">${escapeHTML(s.room)} - ${s.seat === 0 ? 'Öğretmen Masası' : s.seat + '. Sıra'}</td><td style="padding:3px; border:1px solid #000;">${escapeHTML(s.examSubject)}</td></tr>`; });
-                    h += `</tbody></table><div style="margin-top: 12px; border: 2px solid #000; background-color: #fff; padding: 10px; font-weight: bold; text-align: center; font-size: 11px; line-height: 1.5;">\u26A0\uFE0F DİKKAT! Yeriniz için salonun oturma planındaki numarayı takip ediniz. S düzeninde numaralar gruplar boyunca dönüşümlü yönde ilerler. Öğretmen masası 0 numaradır.</div></div>`;
+                    const isDense = list.length >= 34;
+                    const isExtraDense = list.length >= 43;
+                    const tblFont = isExtraDense ? '10px' : (isDense ? '11px' : '12.5px');
+                    const cellPad = isExtraDense ? '1.5px 3px' : (isDense ? '2px 4px' : '3px 4px');
+                    const subjFont = isExtraDense ? '9.5px' : (isDense ? '10px' : '11px');
+                    let h = `<div class="page-break print-section-portrait sinif-list-page" style="margin-bottom:30px;"><div style="text-align:center; border: 2px solid #333; padding: ${isDense ? '3px 6px' : '4px 6px'}; margin-bottom: ${isDense ? '6px' : '8px'}; background-color: #f8f8f8; border-radius: 4px;"><h3 style="margin:0; font-size:${isDense ? '12px' : '13px'};">${uppercaseSchoolName} SINAV YERLERİ LİSTESİ</h3><div style="font-size:${isDense ? '15px' : '17px'}; font-weight:900; margin-top:${isDense ? '2px' : '4px'}; color:#000;">SINIF: ${escapedC}</div></div><table class="sinif-list-table" style="width:100%; border-collapse:collapse; font-size:${tblFont}; line-height:1.15; border:1px solid #000;" border="1"><thead><tr style="background-color: #f0f0f0;"><th style="width:32px; text-align:center; padding:${cellPad}; border:1px solid #000;">Sıra</th><th style="width:52px; padding:${cellPad}; border:1px solid #000;">No</th><th style="padding:${cellPad}; border:1px solid #000;">Ad Soyad</th><th style="width:50px; text-align:center; padding:${cellPad}; border:1px solid #000;">Cinsiyet</th><th style="font-weight:bold; white-space:nowrap; padding:${cellPad}; border:1px solid #000;">Sınav Yeri</th><th style="padding:${cellPad}; border:1px solid #000;">Ders</th></tr></thead><tbody>`;
+                    list.forEach((s, index) => {
+                        const gText = normalizeGenderCode(s.gender) || '-';
+                        h += `<tr><td style="text-align:center; font-weight:bold; padding:${cellPad}; border:1px solid #000;">${index + 1}</td><td style="white-space:nowrap; padding:${cellPad}; border:1px solid #000;">${escapeHTML(s.id)}</td><td style="padding:${cellPad}; border:1px solid #000; white-space:nowrap;">${escapeHTML(s.name)} ${escapeHTML(s.surname)}</td><td style="text-align:center; padding:${cellPad}; border:1px solid #000;">${escapeHTML(gText)}</td><td style="font-weight:bold; text-align:left; white-space:nowrap; padding:${cellPad}; border:1px solid #000;">${escapeHTML(s.room)} - ${s.seat === 0 ? 'Öğretmen Masası' : s.seat + '. Sıra'}</td><td style="font-size:${subjFont}; white-space:nowrap; padding:${cellPad}; border:1px solid #000;">${escapeHTML(s.examSubject)}</td></tr>`;
+                    });
+                    h += `</tbody></table><div style="margin-top: ${isDense ? '6px' : '10px'}; border: 2px solid #000; background-color: #fff; padding: ${isDense ? '5px 8px' : '8px 10px'}; font-weight: bold; text-align: center; font-size: ${isDense ? '10px' : '11px'}; line-height: 1.35;">\u26A0\uFE0F DİKKAT! Yeriniz için salonun oturma planındaki numarayı takip ediniz. S düzeninde numaralar gruplar boyunca dönüşümlü yönde ilerler. Öğretmen masası 0 numaradır.</div></div>`;
                     container.innerHTML += h;
                 });
             }
@@ -3270,7 +3700,21 @@
         function generateFilename(prefix) {
             const sess = getActiveSession();
             if(!sess) return "Sınav Listesi";
-            const cName = sess.availableCourses && sess.availableCourses.length > 0 ? sess.availableCourses.join('_') : "Sinav";
+            const assignedSubjects = [];
+            const seen = new Set();
+            (sess.selectedClasses || []).forEach(cls => {
+                const subj = String((sess.classSpecificExams && sess.classSpecificExams[cls]) || '').trim();
+                if (subj && !seen.has(subj.toLocaleLowerCase('tr-TR'))) {
+                    seen.add(subj.toLocaleLowerCase('tr-TR'));
+                    assignedSubjects.push(subj);
+                }
+            });
+            let cName = sess.examName || "Sinav";
+            if (assignedSubjects.length > 0) {
+                cName = assignedSubjects.length <= 3
+                    ? assignedSubjects.join('_')
+                    : `${assignedSubjects.slice(0, 3).join('_')}_+${assignedSubjects.length - 3}`;
+            }
             const dStr = document.getElementById('examDate').value || "";
             const tStr = document.getElementById('examTime').value || "";
             return `${prefix}-${cName} - ${dStr} ${tStr}`;
@@ -3330,18 +3774,24 @@
             const sortedColumns = [...columns.entries()].sort((a,b) =>
                 naturalCompareTr(a[1].grade, b[1].grade) ||
                 a[1].subject.localeCompare(b[1].subject, 'tr'));
+            const sess = getActiveSession();
+            const sortedRoomNames = [...rooms.keys()].sort(naturalCompareTr);
+            const hasAnyProctor = sortedRoomNames.some(name => String(sess?.roomProctors?.[name] || '').trim().length > 0);
             let rows = '';
-            [...rooms.keys()].sort(naturalCompareTr).forEach(name => {
+            sortedRoomNames.forEach(name => {
                 const counts = rooms.get(name);
                 const total = [...counts.values()].reduce((sum,n) => sum+n, 0);
-                rows += `<tr><th scope="row">${escapeHTML(name)}</th>${sortedColumns.map(([key]) => `<td>${counts.get(key) || 0}</td>`).join('')}<td><b>${total}</b></td></tr>`;
+                const proctor = String(sess?.roomProctors?.[name] || '').trim();
+                const proctorCell = hasAnyProctor ? `<td>${escapeHTML(proctor || '-')}</td>` : '';
+                rows += `<tr><th scope="row">${escapeHTML(name)}</th>${proctorCell}${sortedColumns.map(([key]) => `<td>${counts.get(key) || 0}</td>`).join('')}<td><b>${total}</b></td></tr>`;
             });
 
-            const sess = getActiveSession();
             let date = sess?.examDate || '';
             if(/^\d{4}-\d{2}-\d{2}$/.test(date)) date = date.split('-').reverse().join('.');
             const w = window.open('', '', 'height=700,width=1000');
             if(!w) return alert("Yazdırmak için tarayıcınızda açılır pencerelere izin veriniz.");
+            const proctorHead = hasAnyProctor ? '<th scope="col">Gözetmen</th>' : '';
+            const proctorTotalCell = hasAnyProctor ? '<td></td>' : '';
             w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${escapeHTML(generateFilename("Salon Dağılım Özeti"))}</title><style>
                 @page { size: A4 landscape; margin: 10mm; }
                 * { box-sizing: border-box; }
@@ -3359,8 +3809,8 @@
                 <h1>${escapeHTML(document.getElementById('schoolName').value.toLocaleUpperCase('tr-TR'))}</h1>
                 <h2>Salon Dağılım Özeti</h2>
                 <p>${escapeHTML(sess?.examName || '')} \u00B7 ${escapeHTML(document.getElementById('examPeriod').value)} \u00B7 ${escapeHTML(date)} ${escapeHTML(sess?.examTime || '')}</p>
-                <table><thead><tr><th scope="col">Salon</th>${sortedColumns.map(([,c]) => `<th scope="col">${escapeHTML(formatGradeSingular(c.grade))}<br>${escapeHTML(c.subject)}</th>`).join('')}<th scope="col">Toplam</th></tr></thead>
-                <tbody>${rows}<tr class="summary-total"><th scope="row">GENEL TOPLAM</th>${sortedColumns.map(([,c]) => `<td>${c.total}</td>`).join('')}<td>${distribution.length}</td></tr></tbody></table>
+                <table><thead><tr><th scope="col">Salon</th>${proctorHead}${sortedColumns.map(([,c]) => `<th scope="col">${escapeHTML(formatGradeSingular(c.grade))}<br>${escapeHTML(c.subject)}</th>`).join('')}<th scope="col">Toplam</th></tr></thead>
+                <tbody>${rows}<tr class="summary-total"><th scope="row">GENEL TOPLAM</th>${proctorTotalCell}${sortedColumns.map(([,c]) => `<td>${c.total}</td>`).join('')}<td>${distribution.length}</td></tr></tbody></table>
             </div></div></body></html>`);
             w.document.close();
             const fitToPage = () => {
@@ -3385,11 +3835,11 @@
             if(!w) return alert("Yazdırmak için tarayıcınızda açılır pencerelere izin veriniz.");
 
             let cssPageRule = '';
-            if(mode === 'landscape') cssPageRule = '@page { size: landscape; margin: 10mm; }';
-            else if(mode === 'portrait') cssPageRule = '@page { size: portrait; margin: 10mm; }';
-            else if(mode === 'auto') { cssPageRule = `@page { size: auto; margin: 10mm; } @page landscape-page { size: landscape; } @page portrait-page { size: portrait; } .print-section-landscape { page: landscape-page; } .print-section-portrait { page: portrait-page; }`; }
+            if(mode === 'landscape') cssPageRule = '@page { size: A4 landscape; margin: 10mm; }';
+            else if(mode === 'portrait') cssPageRule = '@page { size: A4 portrait; margin: 8mm 10mm; }';
+            else if(mode === 'auto') { cssPageRule = `@page { size: auto; margin: 8mm 10mm; } @page landscape-page { size: A4 landscape; margin: 10mm; } @page portrait-page { size: A4 portrait; margin: 8mm 10mm; } .print-section-landscape { page: landscape-page; } .print-section-portrait { page: portrait-page; }`; }
 
-            w.document.write(`<html><head><title>${escapeHTML(customTitle)}</title><style>body{font-family:sans-serif;} table{width:100%; border-collapse:collapse;} td,th{border:1px solid #000; padding:4px;} .page-break{page-break-after:always; display:block; clear:both;} tr:nth-child(even) td { background-color: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } tr { page-break-inside: avoid; } ${cssPageRule}</style></head><body>${c}</body></html>`);
+            w.document.write(`<html><head><title>${escapeHTML(customTitle)}</title><style>*{box-sizing:border-box;} body{font-family:sans-serif; margin:0;} table{width:100%; border-collapse:collapse;} td,th{border:1px solid #000;} table:not(.sinif-list-table) td, table:not(.sinif-list-table) th{padding:4px;} .page-break{page-break-after:always; display:block; clear:both; margin-bottom:0 !important;} .page-break:last-child{page-break-after:auto;} tr:nth-child(even) td { background-color: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } tr { page-break-inside: avoid; } ${cssPageRule}</style></head><body>${c}</body></html>`);
             w.document.close();
             w.focus();
             setTimeout(()=>w.print(),500);

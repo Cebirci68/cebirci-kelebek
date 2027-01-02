@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <!-- SÜRÜM NUMARASINI SADECE BURADAN DEĞİŞTİR -->
-  <script>window.CEBIRCI_VERSION = "1.0.38";</script>
+  <script>window.CEBIRCI_VERSION = "1.0.39";</script>
   <title>Cebirci Kelebek</title>
   <link rel="icon" type="image/png" href="cebirci-kelebek.png">
   <link rel="stylesheet" href="shell.css">
   <script src="vendor/cebirci-platform-bridge.js"></script>
   <script src="vendor/xlsx.full.min.js"></script>
   <script src="vendor/cebirci-roster.js"></script>
+  <script src="vendor/cebirci-school-pool.js"></script>
   <script src="apps/registry.js"></script>
   <script src="backup-engine.js"></script>
 </head>
@@ -20,7 +21,7 @@
       <img src="cebirci-kelebek.png" alt="Cebirci Kelebek" class="brand-logo">
       <div class="brand-text">
         <span class="brand-title">Cebirci Kelebek</span>
-        <span class="brand-version js-app-version">v1.0.38</span>
+        <span class="brand-version js-app-version">v1.0.39</span>
       </div>
     </div>
 
@@ -34,6 +35,16 @@
         </svg>
         <span class="action-label">Öğrenci Havuzu</span>
         <span id="roster-count-badge" class="roster-badge" hidden>0</span>
+      </button>
+
+      <button type="button" id="btn-open-school-pool" class="action-btn action-school-pool" title="Ders ve Öğretmen Havuzunu yönet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          <path d="M8 7h8"/>
+          <path d="M8 11h5"/>
+        </svg>
+        <span class="action-label">Ders &amp; Öğretmen</span>
+        <span id="school-pool-count-badge" class="roster-badge pool-badge" hidden>0</span>
       </button>
 
       <button type="button" id="btn-open-backup" class="action-btn action-backup" title="Kelebek Dağıtım ve Öğrenci Havuzu verilerini yedekle veya geri yükle">
@@ -94,6 +105,15 @@
         </svg>
         <span class="dropdown-item-label">Öğrenci Havuzu</span>
         <span id="dd-roster-badge" class="roster-badge" hidden>0</span>
+      </button>
+      <button type="button" id="dd-btn-school-pool" class="dropdown-item" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          <path d="M8 7h8"/>
+          <path d="M8 11h5"/>
+        </svg>
+        <span class="dropdown-item-label">Ders ve Öğretmen Havuzu</span>
+        <span id="dd-school-pool-badge" class="roster-badge pool-badge" hidden>0</span>
       </button>
       <button type="button" id="dd-btn-backup" class="dropdown-item" role="menuitem">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -345,6 +365,243 @@
   </div>
 
   <!-- Birleşik Yedekleme Merkezi Modalı -->
+  <div id="school-pool-modal" class="shell-modal roster-fullpage" role="dialog" aria-modal="true" aria-labelledby="school-pool-modal-title" hidden>
+    <div class="shell-modal-card shell-modal-wide">
+      <div class="shell-modal-header">
+        <div class="roster-page-header-inner">
+          <div>
+            <h2 id="school-pool-modal-title">Ders ve Öğretmen Havuzu</h2>
+            <p class="shell-modal-sub">Okul derslerini (seviye/şube kapsamıyla) ve gözetmen öğretmen listesini bir kez tanımlayın; tüm sınavlarda anında kullanın.</p>
+          </div>
+          <button type="button" class="modal-close-btn roster-close-btn" data-close-modal="school-pool-modal" aria-label="Kapat">✕ Kapat</button>
+        </div>
+      </div>
+
+      <div class="shell-modal-body">
+        <div class="roster-page-inner">
+          <div class="stats-grid pool-stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Kayıtlı Ders</span>
+              <strong id="pool-stat-courses" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Kayıtlı Öğretmen</span>
+              <strong id="pool-stat-teachers" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div class="pool-tab-bar" role="tablist" aria-label="Havuz sekmeleri">
+            <button type="button" id="btn-pool-tab-courses" class="pool-tab-btn is-active" role="tab" aria-selected="true" data-pool-tab="courses">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h5"/></svg>
+              <span>Ders Havuzu</span>
+              <span id="pool-tab-courses-count" class="pool-tab-count">0</span>
+            </button>
+            <button type="button" id="btn-pool-tab-teachers" class="pool-tab-btn" role="tab" aria-selected="false" data-pool-tab="teachers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Öğretmen Havuzu</span>
+              <span id="pool-tab-teachers-count" class="pool-tab-count">0</span>
+            </button>
+          </div>
+
+          <!-- DERS HAVUZU SEKMESİ -->
+          <div id="pool-panel-courses" class="pool-panel" role="tabpanel">
+            <div class="pool-section-box">
+              <div class="pool-section-head">
+                <div>
+                  <h3>Hazır MEB Ders Paketleri (2025–2027)</h3>
+                  <p>İlgili pakete tıklayarak okulunuzda okutulan dersleri önizleyip tek tıkla seçerek ekleyebilirsiniz.</p>
+                </div>
+              </div>
+              <div id="pool-meb-preset-buttons" class="pool-preset-grid"></div>
+            </div>
+
+            <div class="pool-quick-add-box">
+              <input type="text" id="pool-quick-course-name" class="roster-modal-input" placeholder="Yeni ders adı (örn. Matematik)..." autocomplete="off">
+              <button type="button" id="btn-pool-add-course" class="primary-cta cta-export">+ Ders Ekle</button>
+              <button type="button" id="btn-pool-bulk-courses" class="primary-cta cta-import">Toplu Yapıştır</button>
+              <button type="button" id="btn-pool-clear-courses" class="secondary-cta danger-cta">Tümünü Temizle</button>
+            </div>
+
+            <div class="pool-filter-bar">
+              <input type="search" id="pool-course-search" class="roster-search-input" placeholder="Ders adı ara...">
+              <div id="pool-course-grade-filters" class="pool-filter-chips"></div>
+            </div>
+
+            <div id="pool-course-list" class="pool-course-list">
+              <div class="history-empty">Henüz ders havuzu boş. Yukarıdaki hazır MEB paketlerinden seçebilir veya ders ekleyebilirsiniz.</div>
+            </div>
+          </div>
+
+          <!-- ÖĞRETMEN HAVUZU SEKMESİ -->
+          <div id="pool-panel-teachers" class="pool-panel" role="tabpanel" hidden>
+            <div class="pool-teacher-actions">
+              <button type="button" id="btn-pool-teacher-excel" class="primary-cta cta-export">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Excel'den Yükle</span>
+              </button>
+              <button type="button" id="btn-pool-bulk-teachers" class="primary-cta cta-import">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                <span>Toplu Liste Yapıştır</span>
+              </button>
+              <button type="button" id="btn-pool-clear-teachers" class="secondary-cta danger-cta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span>Tümünü Temizle</span>
+              </button>
+              <input type="file" id="pool-teacher-excel-input" accept=".xlsx,.xls,.csv" hidden>
+            </div>
+
+            <div class="pool-quick-add-box pool-teacher-add-row">
+              <input type="text" id="pool-quick-teacher-name" class="roster-modal-input" placeholder="Öğretmen Adı Soyadı" autocomplete="off">
+              <input type="text" id="pool-quick-teacher-branch" class="roster-modal-input" placeholder="Branş (İsteğe bağlı, örn. Matematik)" autocomplete="off">
+              <button type="button" id="btn-pool-add-teacher" class="primary-cta cta-export">+ Öğretmen Ekle</button>
+            </div>
+
+            <p class="backup-hint">Gözetmen seçim ekranında kolay ayrım için branş bilgisi gösterilir; sınav listesi ve rapor çıktılarında sade <strong>Ad Soyad</strong> basılır.</p>
+
+            <div class="roster-search-row">
+              <input type="search" id="pool-teacher-search" class="roster-search-input" placeholder="Öğretmen adı veya branş ara...">
+            </div>
+
+            <div class="roster-table-wrap">
+              <table class="roster-student-table pool-teacher-table">
+                <thead>
+                  <tr>
+                    <th style="width: 48px;">S.No</th>
+                    <th>Adı Soyadı</th>
+                    <th style="width: 220px;">Branş</th>
+                    <th style="width: 170px; text-align: right;">İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="pool-teacher-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEB Ders Paketi Önizleme & Seçim Modalı -->
+  <div id="pool-meb-preset-modal" class="shell-modal" role="dialog" aria-modal="true" aria-labelledby="pool-meb-preset-title" hidden>
+    <div class="shell-modal-backdrop" data-close-modal="pool-meb-preset-modal"></div>
+    <div class="shell-modal-card shell-modal-wide">
+      <div class="shell-modal-header">
+        <div>
+          <h2 id="pool-meb-preset-title">MEB Ders Paketi</h2>
+          <p id="pool-meb-preset-sub" class="shell-modal-sub">Okulunuzda okutulan dersleri seçip havuza ekleyin.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="pool-meb-preset-modal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="shell-modal-body">
+        <div class="pool-preset-toolbar">
+          <input type="search" id="pool-meb-preset-search" class="roster-search-input" placeholder="Paket içinde ders ara...">
+          <div class="pool-preset-toolbar-btns">
+            <button type="button" id="btn-pool-preset-select-all" class="mini-btn">Tümünü Seç</button>
+            <button type="button" id="btn-pool-preset-clear-all" class="mini-btn">Seçimi Temizle</button>
+          </div>
+        </div>
+        <div id="pool-meb-preset-body" class="pool-preset-list-scroll"></div>
+        <div class="roster-modal-footer">
+          <span id="pool-meb-preset-summary" class="pool-preset-summary">0 ders seçili</span>
+          <button type="button" class="secondary-cta" data-close-modal="pool-meb-preset-modal">Vazgeç</button>
+          <button type="button" id="btn-pool-preset-apply" class="primary-cta cta-export">Seçilenleri Havuza Ekle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toplu Ders Yapıştır Modalı -->
+  <div id="pool-bulk-courses-modal" class="shell-modal" role="dialog" aria-modal="true" aria-labelledby="pool-bulk-courses-title" hidden>
+    <div class="shell-modal-backdrop" data-close-modal="pool-bulk-courses-modal"></div>
+    <div class="shell-modal-card shell-modal-wide">
+      <div class="shell-modal-header">
+        <div>
+          <h2 id="pool-bulk-courses-title">Toplu Ders Ekle (Yapıştır)</h2>
+          <p class="shell-modal-sub">Alt alta ders isimlerini yapıştırın ve isterseniz varsayılan sınıf seviyelerini seçin.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="pool-bulk-courses-modal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="shell-modal-body">
+        <div class="roster-field-group">
+          <label class="roster-field-label">Varsayılan Sınıf Seviyeleri (Boş bırakılırsa Tüm Sınıflar)</label>
+          <div id="pool-bulk-course-grades" class="pool-grade-checkbox-row"></div>
+        </div>
+        <label class="roster-field-label" for="pool-bulk-courses-textarea">Ders İsimleri (Her satıra bir ders)</label>
+        <textarea id="pool-bulk-courses-textarea" class="roster-paste-textarea" rows="8" placeholder="Matematik&#10;Fizik&#10;Kimya&#10;Biyoloji"></textarea>
+        <div id="pool-bulk-courses-preview" class="roster-paste-preview">Yapıştırılan dersler burada özetlenir.</div>
+        <div class="roster-modal-footer">
+          <button type="button" class="secondary-cta" data-close-modal="pool-bulk-courses-modal">Vazgeç</button>
+          <button type="button" id="btn-pool-bulk-courses-save" class="primary-cta cta-import">Dersleri Havuza Ekle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ders Kapsam & Şube Düzenleme Modalı -->
+  <div id="pool-edit-course-modal" class="shell-modal" role="dialog" aria-modal="true" aria-labelledby="pool-edit-course-title" hidden>
+    <div class="shell-modal-backdrop" data-close-modal="pool-edit-course-modal"></div>
+    <div class="shell-modal-card shell-modal-wide">
+      <div class="shell-modal-header">
+        <div>
+          <h2 id="pool-edit-course-title">Ders Düzenle ve Kapsam Seç</h2>
+          <p class="shell-modal-sub">Bu dersin hangi sınıf seviyelerinde veya özel şubelerde görüneceğini belirleyin.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="pool-edit-course-modal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="shell-modal-body">
+        <div class="roster-field-group">
+          <label class="roster-field-label" for="pool-edit-course-name">Ders Adı</label>
+          <input type="text" id="pool-edit-course-name" class="roster-modal-input" autocomplete="off">
+        </div>
+        <div class="roster-field-group">
+          <div class="pool-scope-head">
+            <label class="roster-field-label" style="margin:0;">Sınıf Seviyeleri</label>
+            <button type="button" id="btn-pool-edit-course-all" class="mini-btn">Tüm Sınıflar Yap (Sınırsız)</button>
+          </div>
+          <div id="pool-edit-course-grades" class="pool-grade-checkbox-row"></div>
+        </div>
+        <div class="roster-field-group">
+          <label class="roster-field-label">Özel Şubeler (İsteğe Bağlı)</label>
+          <p class="backup-hint" style="margin:0 0 8px;">Hem seviye hem şube boş bırakılırsa ders tüm şubelerde görünür. Seçilen seviye <strong>veya</strong> seçilen özel şubelerdeki sınıflarda listelenir.</p>
+          <div id="pool-edit-course-classes" class="pool-class-checkbox-grid"></div>
+        </div>
+        <div class="roster-modal-footer">
+          <button type="button" class="secondary-cta" data-close-modal="pool-edit-course-modal">Vazgeç</button>
+          <button type="button" id="btn-pool-edit-course-save" class="primary-cta cta-export">Değişiklikleri Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toplu Öğretmen Yapıştır Modalı -->
+  <div id="pool-bulk-teachers-modal" class="shell-modal" role="dialog" aria-modal="true" aria-labelledby="pool-bulk-teachers-title" hidden>
+    <div class="shell-modal-backdrop" data-close-modal="pool-bulk-teachers-modal"></div>
+    <div class="shell-modal-card shell-modal-wide">
+      <div class="shell-modal-header">
+        <div>
+          <h2 id="pool-bulk-teachers-title">Toplu Öğretmen Ekle (Yapıştır)</h2>
+          <p class="shell-modal-sub">Excel'den veya metin dosyasından öğretmen listesini alt alta yapıştırın.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="pool-bulk-teachers-modal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="shell-modal-body">
+        <div class="roster-paste-format-box">
+          <strong>Desteklenen Biçimler:</strong>
+          <span>Adı Soyadı &nbsp;(tek sütun) &nbsp;veya&nbsp; Adı Soyadı &nbsp;-&nbsp; Branş &nbsp;(iki sütun)</span>
+          <small>Örnek: <code>Ahmet Yılmaz&#9;Matematik</code> veya sadece <code>Ayşe Demir</code></small>
+        </div>
+        <label class="roster-field-label" for="pool-bulk-teachers-textarea">Öğretmen Listesi</label>
+        <textarea id="pool-bulk-teachers-textarea" class="roster-paste-textarea" rows="10" placeholder="Ahmet Yılmaz&#9;Matematik&#10;Ayşe Demir&#9;Türkçe&#10;Mehmet Kaya"></textarea>
+        <div id="pool-bulk-teachers-preview" class="roster-paste-preview">Yapıştırılan öğretmenler burada özetlenir.</div>
+        <div class="roster-modal-footer">
+          <button type="button" class="secondary-cta" data-close-modal="pool-bulk-teachers-modal">Vazgeç</button>
+          <button type="button" id="btn-pool-bulk-teachers-save" class="primary-cta cta-import">Öğretmenleri Havuza Ekle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Birleşik Yedekleme Merkezi Modalı -->
   <div id="backup-modal" class="shell-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title" hidden>
     <div class="shell-modal-backdrop" data-close-modal="backup-modal"></div>
     <div class="shell-modal-card shell-modal-wide">
@@ -365,6 +622,10 @@
           <div class="stat-card">
             <span class="stat-label">Ortak Öğrenci Havuzu</span>
             <strong id="stat-roster" class="stat-value">Yükleniyor...</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Ders &amp; Öğretmen Havuzu</span>
+            <strong id="stat-school-pool" class="stat-value">Yükleniyor...</strong>
           </div>
         </div>
 
@@ -515,7 +776,7 @@
         <div class="version-compare-box">
           <div class="ver-row">
             <span>Mevcut Sürüm</span>
-            <strong id="upd-current-ver">v1.0.38</strong>
+            <strong id="upd-current-ver">v1.0.39</strong>
           </div>
           <div class="ver-row">
             <span>GitHub Son Sürüm</span>

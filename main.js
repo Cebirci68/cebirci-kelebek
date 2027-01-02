@@ -191,44 +191,77 @@ ipcMain.handle('cebirci:print-current-window', async (event, options) => {
   const rawTitle = (options && options.title) || targetWin.webContents.getTitle() || 'Cebirci_Kelebek_Rapor';
   const safeTitle = sanitizeFileName(rawTitle, 'Cebirci_Kelebek_Rapor');
 
+  async function saveAsPdfFlow() {
+    const downloadsDir = app.getPath('downloads');
+    const defaultPath = path.join(downloadsDir, `${safeTitle}.pdf`);
+    const saveRes = await dialog.showSaveDialog(targetWin, {
+      title: 'PDF Olarak Kaydet',
+      defaultPath,
+      filters: [{ name: 'PDF Belgesi', extensions: ['pdf'] }]
+    });
+    if (saveRes.canceled || !saveRes.filePath) {
+      return { ok: false, canceled: true };
+    }
+    const pdfData = await targetWin.webContents.printToPDF({
+      printBackground: true,
+      preferCSSPageSize: true
+    });
+    const tmpPath = `${saveRes.filePath}.tmp.${process.pid}`;
+    fs.writeFileSync(tmpPath, pdfData);
+    fs.renameSync(tmpPath, saveRes.filePath);
+    return { ok: true, mode: 'pdf', filePath: saveRes.filePath };
+  }
+
   try {
+    let printers = [];
+    try {
+      if (typeof targetWin.webContents.getPrintersAsync === 'function') {
+        printers = await targetWin.webContents.getPrintersAsync();
+      }
+    } catch (_) {
+      printers = [];
+    }
+
+    const detailText = printers.length > 0
+      ? 'PDF olarak İndirilenler klasörüne kaydedebilir veya yazıcıya gönderebilirsiniz.'
+      : 'Sistemde kurulu yazıcı bulunamadı. Belgeyi "PDF Olarak Kaydet" ile doğrudan PDF olarak kaydedebilirsiniz.';
+
     const choice = await dialog.showMessageBox(targetWin, {
       type: 'question',
       title: 'Yazdır / PDF Kaydet',
       message: safeTitle,
-      detail: 'PDF olarak İndirilenler klasörüne kaydedebilir veya yazıcıya gönderebilirsiniz.',
+      detail: detailText,
       buttons: ['PDF Olarak Kaydet', 'Yazıcıdan Yazdır', 'İptal'],
       defaultId: 0,
       cancelId: 2
     });
 
     if (choice.response === 0) {
-      const downloadsDir = app.getPath('downloads');
-      const defaultPath = path.join(downloadsDir, `${safeTitle}.pdf`);
-      const saveRes = await dialog.showSaveDialog(targetWin, {
-        title: 'PDF Olarak Kaydet',
-        defaultPath,
-        filters: [{ name: 'PDF Belgesi', extensions: ['pdf'] }]
-      });
-      if (saveRes.canceled || !saveRes.filePath) {
-        return { ok: false, canceled: true };
-      }
-      const pdfData = await targetWin.webContents.printToPDF({
-        printBackground: true,
-        preferCSSPageSize: true
-      });
-      const tmpPath = `${saveRes.filePath}.tmp.${process.pid}`;
-      fs.writeFileSync(tmpPath, pdfData);
-      fs.renameSync(tmpPath, saveRes.filePath);
-      return { ok: true, mode: 'pdf', filePath: saveRes.filePath };
+      return await saveAsPdfFlow();
     }
 
     if (choice.response === 1) {
-      return await new Promise((resolve) => {
+      const printRes = await new Promise((resolve) => {
         targetWin.webContents.print({ silent: false, printBackground: true }, (success, failureReason) => {
           resolve({ ok: Boolean(success), mode: 'print', error: failureReason || null });
         });
       });
+
+      if (!printRes.ok && printRes.error !== 'cancelled') {
+        const fallback = await dialog.showMessageBox(targetWin, {
+          type: 'warning',
+          title: 'Yazıcı Penceresi Açılamadı',
+          message: 'Sistemde kullanılabilir bir yazıcı bulunamadı veya yazdırma servisi (CUPS) kapalı.',
+          detail: 'Belgeyi doğrudan PDF olarak kaydetmek ister misiniz?',
+          buttons: ['PDF Olarak Kaydet', 'İptal'],
+          defaultId: 0,
+          cancelId: 1
+        });
+        if (fallback.response === 0) {
+          return await saveAsPdfFlow();
+        }
+      }
+      return printRes;
     }
 
     return { ok: false, canceled: true };

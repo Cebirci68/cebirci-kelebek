@@ -390,8 +390,24 @@
       not: { classes: 0, students: 0 },
       kelebek: { students: 0, rooms: 0, sessions: 0 },
       roster: { classes: 0, students: 0 },
+      schoolPool: { courses: 0, teachers: 0 },
       extraKeys: 0
     };
+
+    try {
+      if (window.CebirciSchoolPool && typeof window.CebirciSchoolPool.getStats === 'function') {
+        const ps = window.CebirciSchoolPool.getStats();
+        stats.schoolPool.courses = ps.courseCount || 0;
+        stats.schoolPool.teachers = ps.teacherCount || 0;
+      } else {
+        const pRaw = localStorage.getItem('cebirci_school_pool_v1');
+        if (pRaw) {
+          const pObj = JSON.parse(pRaw);
+          stats.schoolPool.courses = Array.isArray(pObj && pObj.courses) ? pObj.courses.length : 0;
+          stats.schoolPool.teachers = Array.isArray(pObj && pObj.teachers) ? pObj.teachers.length : 0;
+        }
+      }
+    } catch (_) {}
 
     try {
       if (window.CebirciRoster && typeof window.CebirciRoster.getStats === 'function') {
@@ -538,6 +554,14 @@
         await window.CebirciRoster.seedFromExistingApps();
       }
     } catch (_) {}
+
+    try {
+      if (!localStorage.getItem('cebirci_school_pool_v1') &&
+          window.CebirciSchoolPool &&
+          typeof window.CebirciSchoolPool.seedFromLegacyKelebek === 'function') {
+        window.CebirciSchoolPool.seedFromLegacyKelebek();
+      }
+    } catch (_) {}
   }
 
   async function detectAndImportLegacyBackup(json, options) {
@@ -550,13 +574,22 @@
       return { kind: 'unified', label: 'Tam Birleşik Yedek' };
     }
 
+    const isLegacyAnaliz = Boolean(json.data && json.data.classes && typeof json.data.classes === 'object');
+    const isLegacyKelebek = Array.isArray(json.allStudents);
+    const isLegacyNot = Boolean(json.meta && Array.isArray(json.classList));
+    const isLegacyProje = Boolean(Array.isArray(json.criteria) && Array.isArray(json.students));
+
+    if (!isLegacyAnaliz && !isLegacyKelebek && !isLegacyNot && !isLegacyProje) {
+      throw new Error('Bu JSON dosyası tanınan bir Cebirci yedeği formatında değil.');
+    }
+
     if (options && typeof options.onBeforeRestore === 'function') {
       await options.onBeforeRestore();
       await new Promise((r) => setTimeout(r, 150));
     }
 
     // 1. Analiz eski tekil yedeği
-    if (json.data && json.data.classes && typeof json.data.classes === 'object') {
+    if (isLegacyAnaliz) {
       const existing = (await exportIndexedDb('CebirciAnalizDB')) || {
         version: 1,
         stores: {
@@ -601,9 +634,23 @@
         examRooms: json.examRooms || [],
         examSessions: json.examSessions || [],
         activeSessionId: json.activeSessionId || null,
-        currentDistribution: json.currentDistribution || json.distribution || []
+        currentDistribution: json.currentDistribution || json.distribution || [],
+        teachers: Array.isArray(json.teachers) ? json.teachers : [],
+        courseCatalog: Array.isArray(json.courseCatalog) ? json.courseCatalog : []
       };
       localStorage.setItem('kelebekDB_v6_27', JSON.stringify(dataToStore));
+      try {
+        if (window.CebirciSchoolPool) {
+          if (dataToStore.teachers.length > 0) {
+            window.CebirciSchoolPool.addTeachers(dataToStore.teachers);
+          }
+          if (dataToStore.courseCatalog.length > 0) {
+            window.CebirciSchoolPool.addCourses(dataToStore.courseCatalog, { mergeExisting: true });
+          } else {
+            window.CebirciSchoolPool.seedFromLegacyKelebek();
+          }
+        }
+      } catch (_) {}
       try {
         if (window.CebirciRoster && typeof window.CebirciRoster.mergeParsedClasses === 'function') {
           const toMerge = {};

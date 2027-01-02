@@ -21,6 +21,15 @@
   let editingRosterStudentNo = null;
   let movingRosterStudentNo = null;
   let rosterSearchQuery = '';
+  let activePoolTab = 'courses';
+  let poolCourseSearch = '';
+  let poolCourseGradeFilter = 'ALL';
+  let poolTeacherSearch = '';
+  let editingPoolTeacherName = null;
+  let editingPoolCourseOldName = null;
+  let activeMebPresetId = null;
+  let mebPresetSelectedKeys = new Set();
+  let mebPresetSearch = '';
   let kvkkRequireAck = false;
   let backupPwResolver = null;
 
@@ -179,6 +188,7 @@
     if (!app) return;
 
     closeModal('roster-modal');
+    closeModal('school-pool-modal');
 
     activeAppId = app.id;
     persistLastAppId(app.id);
@@ -226,17 +236,24 @@
     document.getElementById('dd-btn-roster')?.classList.toggle('active', Boolean(isOpen));
   }
 
+  function setSchoolPoolOpenState(isOpen) {
+    document.getElementById('btn-open-school-pool')?.classList.toggle('is-open', Boolean(isOpen));
+    document.getElementById('dd-btn-school-pool')?.classList.toggle('active', Boolean(isOpen));
+  }
+
   function openModal(id) {
     closeTopbarMenu();
     const el = document.getElementById(id);
     if (el) el.hidden = false;
     if (id === 'roster-modal') setRosterOpenState(true);
+    if (id === 'school-pool-modal') setSchoolPoolOpenState(true);
   }
 
   function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
     if (id === 'roster-modal') setRosterOpenState(false);
+    if (id === 'school-pool-modal') setSchoolPoolOpenState(false);
   }
 
   function broadcastRosterUpdate(excludeSource) {
@@ -247,6 +264,35 @@
         }
       } catch (_) {}
     });
+  }
+
+  function broadcastSchoolPoolUpdate(excludeSource) {
+    frames.forEach((iframe) => {
+      try {
+        if (iframe.contentWindow && iframe.contentWindow !== excludeSource) {
+          iframe.contentWindow.postMessage({ type: 'cebirci-school-pool-updated' }, '*');
+        }
+      } catch (_) {}
+    });
+  }
+
+  function updateSchoolPoolBadges() {
+    const poolApi = window.CebirciSchoolPool;
+    if (!poolApi) return;
+    const stats = poolApi.getStats();
+    const count = stats.totalCount || 0;
+    const topBadge = document.getElementById('school-pool-count-badge');
+    const ddBadge = document.getElementById('dd-school-pool-badge');
+    if (topBadge) {
+      topBadge.textContent = String(count);
+      topBadge.hidden = count === 0;
+    }
+    if (ddBadge) {
+      ddBadge.textContent = String(count);
+      ddBadge.hidden = count === 0;
+    }
+    minWideTopbarWidth = 0;
+    scheduleTopbarModeUpdate();
   }
 
   function updateRosterBadges() {
@@ -626,6 +672,10 @@
       if (sKelebek) sKelebek.textContent = `${stats.kelebek.students} öğrenci · ${stats.kelebek.sessions} sınav`;
       const sRoster = document.getElementById('stat-roster');
       if (sRoster) sRoster.textContent = `${stats.roster.classes} şube · ${stats.roster.students} öğrenci`;
+      const sPool = document.getElementById('stat-school-pool');
+      if (sPool && stats.schoolPool) {
+        sPool.textContent = `${stats.schoolPool.courses} ders · ${stats.schoolPool.teachers} öğretmen`;
+      }
     } catch (_) {}
 
     const listEl = document.getElementById('unified-history-list');
@@ -686,9 +736,12 @@
       });
       closeModal('backup-modal');
       reloadAllFrames();
+      updateRosterBadges();
+      updateSchoolPoolBadges();
       showToast('Yedek başarıyla geri yüklendi.');
       return true;
     } catch (err) {
+      if (frames.size === 0) reloadAllFrames();
       alert('Geri yükleme hatası: ' + (err.message || err));
       return false;
     }
@@ -721,6 +774,7 @@
     openModal('backup-modal');
     await refreshBackupModal();
     updateRosterBadges();
+    updateSchoolPoolBadges();
   }
 
   function openRosterModal() {
@@ -729,6 +783,7 @@
       closeModal('roster-modal');
       return;
     }
+    closeModal('school-pool-modal');
     activeRosterDetailClass = null;
     editingRosterStudentNo = null;
     movingRosterStudentNo = null;
@@ -738,6 +793,550 @@
     openModal('roster-modal');
     updateRosterBadges();
     refreshRosterModal();
+  }
+
+  // --- DERS VE ÖĞRETMEN HAVUZU ---
+  function setSchoolPoolTab(tab) {
+    activePoolTab = tab === 'teachers' ? 'teachers' : 'courses';
+    const isCourses = activePoolTab === 'courses';
+    const btnC = document.getElementById('btn-pool-tab-courses');
+    const btnT = document.getElementById('btn-pool-tab-teachers');
+    const panC = document.getElementById('pool-panel-courses');
+    const panT = document.getElementById('pool-panel-teachers');
+    if (btnC) {
+      btnC.classList.toggle('is-active', isCourses);
+      btnC.setAttribute('aria-selected', String(isCourses));
+    }
+    if (btnT) {
+      btnT.classList.toggle('is-active', !isCourses);
+      btnT.setAttribute('aria-selected', String(!isCourses));
+    }
+    if (panC) panC.hidden = !isCourses;
+    if (panT) panT.hidden = isCourses;
+  }
+
+  function openSchoolPoolModal(requestedTab) {
+    const modal = document.getElementById('school-pool-modal');
+    const hasExplicitTab = requestedTab === 'courses' || requestedTab === 'teachers';
+    if (modal && !modal.hidden && !hasExplicitTab) {
+      closeModal('school-pool-modal');
+      return;
+    }
+    closeModal('roster-modal');
+    if (hasExplicitTab) {
+      setSchoolPoolTab(requestedTab);
+    } else {
+      setSchoolPoolTab(activePoolTab);
+    }
+    editingPoolTeacherName = null;
+    openModal('school-pool-modal');
+    updateSchoolPoolBadges();
+    refreshSchoolPoolModal();
+  }
+
+  function renderPoolPresetButtons() {
+    const poolApi = window.CebirciSchoolPool;
+    const container = document.getElementById('pool-meb-preset-buttons');
+    if (!poolApi || !container) return;
+    container.innerHTML = '';
+    poolApi.MEB_PRESETS.forEach((preset) => {
+      const total = preset.groups.reduce((sum, g) => sum + g.courses.length, 0);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pool-preset-card';
+      btn.innerHTML = `
+        <span class="pool-preset-card-badge"></span>
+        <span class="pool-preset-card-title"></span>
+        <span class="pool-preset-card-count"></span>
+      `;
+      btn.querySelector('.pool-preset-card-badge').textContent = preset.badge;
+      btn.querySelector('.pool-preset-card-title').textContent = preset.shortTitle;
+      btn.querySelector('.pool-preset-card-count').textContent = `${total} ders`;
+      btn.addEventListener('click', () => openMebPresetModal(preset.id));
+      container.appendChild(btn);
+    });
+  }
+
+  function getPresetCourseKey(groupIdx, courseIdx) {
+    return `${groupIdx}:${courseIdx}`;
+  }
+
+  function openMebPresetModal(presetId) {
+    const poolApi = window.CebirciSchoolPool;
+    if (!poolApi) return;
+    const preset = poolApi.MEB_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    activeMebPresetId = preset.id;
+    mebPresetSearch = '';
+    const searchEl = document.getElementById('pool-meb-preset-search');
+    if (searchEl) searchEl.value = '';
+
+    const titleEl = document.getElementById('pool-meb-preset-title');
+    const subEl = document.getElementById('pool-meb-preset-sub');
+    if (titleEl) titleEl.textContent = preset.title;
+    if (subEl) subEl.textContent = preset.description;
+
+    const existingKeys = new Set(poolApi.load().courses.map((c) => poolApi.normalizeKey(c.name)));
+    mebPresetSelectedKeys = new Set();
+    // Zorunlu paketlerde tüm yeni dersleri varsayılan seçili getir; seçmeli paketlerde kullanıcı seçsin (veya Tümünü Seç'e bassın)
+    const preselectNew = !preset.id.includes('secmeli');
+    preset.groups.forEach((grp, gi) => {
+      grp.courses.forEach((c, ci) => {
+        if (preselectNew && !existingKeys.has(poolApi.normalizeKey(c.name))) {
+          mebPresetSelectedKeys.add(getPresetCourseKey(gi, ci));
+        }
+      });
+    });
+
+    renderMebPresetModalBody();
+    openModal('pool-meb-preset-modal');
+  }
+
+  function renderMebPresetModalBody() {
+    const poolApi = window.CebirciSchoolPool;
+    const bodyEl = document.getElementById('pool-meb-preset-body');
+    const sumEl = document.getElementById('pool-meb-preset-summary');
+    const applyBtn = document.getElementById('btn-pool-preset-apply');
+    if (!poolApi || !bodyEl) return;
+
+    const preset = poolApi.MEB_PRESETS.find((p) => p.id === activeMebPresetId);
+    if (!preset) return;
+
+    const existingKeys = new Set(poolApi.load().courses.map((c) => poolApi.normalizeKey(c.name)));
+    const q = mebPresetSearch.trim().toLocaleLowerCase('tr-TR');
+    bodyEl.innerHTML = '';
+
+    let visibleCount = 0;
+    preset.groups.forEach((grp, gi) => {
+      const matched = grp.courses
+        .map((c, ci) => ({ course: c, ci }))
+        .filter(({ course }) => !q || course.name.toLocaleLowerCase('tr-TR').includes(q));
+      if (!matched.length) return;
+      visibleCount += matched.length;
+
+      const groupDiv = document.createElement('div');
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'pool-preset-group-title';
+      titleDiv.textContent = `${grp.name} (${matched.length})`;
+      groupDiv.appendChild(titleDiv);
+
+      const grid = document.createElement('div');
+      grid.className = 'pool-preset-items-grid';
+
+      matched.forEach(({ course, ci }) => {
+        const key = getPresetCourseKey(gi, ci);
+        const alreadyExists = existingKeys.has(poolApi.normalizeKey(course.name));
+        const checked = mebPresetSelectedKeys.has(key);
+
+        const label = document.createElement('label');
+        label.className = `pool-preset-item${alreadyExists ? ' is-existing' : ''}`;
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checked;
+        cb.addEventListener('change', () => {
+          if (cb.checked) mebPresetSelectedKeys.add(key);
+          else mebPresetSelectedKeys.delete(key);
+          updateMebPresetSummary();
+        });
+
+        const meta = document.createElement('div');
+        meta.className = 'pool-preset-item-meta';
+        const nm = document.createElement('span');
+        nm.className = 'pool-preset-item-name';
+        nm.textContent = course.name;
+        const gr = document.createElement('span');
+        gr.className = 'pool-preset-item-grades';
+        gr.textContent = course.grades.length ? `${course.grades.join(', ')}. Sınıf` : 'Tüm Sınıflar';
+        meta.append(nm, gr);
+
+        label.append(cb, meta);
+        if (alreadyExists) {
+          const tag = document.createElement('span');
+          tag.className = 'pool-preset-existing-tag';
+          tag.textContent = 'Havuzda';
+          label.appendChild(tag);
+        }
+        grid.appendChild(label);
+      });
+
+      groupDiv.appendChild(grid);
+      bodyEl.appendChild(groupDiv);
+    });
+
+    if (visibleCount === 0) {
+      bodyEl.innerHTML = '<div class="history-empty">Aramaya uygun ders bulunamadı.</div>';
+    }
+    updateMebPresetSummary();
+
+    function updateMebPresetSummary() {
+      const cnt = mebPresetSelectedKeys.size;
+      if (sumEl) sumEl.textContent = `${cnt} ders seçili`;
+      if (applyBtn) {
+        applyBtn.textContent = cnt > 0 ? `Seçilenleri Havuza Ekle (${cnt})` : 'Seçilenleri Havuza Ekle';
+        applyBtn.disabled = cnt === 0;
+      }
+    }
+  }
+
+  function getAvailableGradeListForPool() {
+    const poolApi = window.CebirciSchoolPool;
+    const base = ['5', '6', '7', '8', '9', '10', '11', '12'];
+    if (!poolApi) return base;
+    const known = poolApi.getKnownGradesFromApp();
+    return poolApi.sortGradeList([...base, ...known]);
+  }
+
+  function renderPoolCourseGradeFilters(pool) {
+    const wrap = document.getElementById('pool-course-grade-filters');
+    if (!wrap) return;
+    const gradesInPool = new Set();
+    (pool.courses || []).forEach((c) => {
+      (c.grades || []).forEach((g) => gradesInPool.add(String(g)));
+    });
+    const sortedGrades = window.CebirciSchoolPool.sortGradeList(Array.from(gradesInPool));
+    const chips = [{ key: 'ALL', label: 'Tümü' }, { key: 'ANY', label: 'Tüm Sınıflar' }];
+    sortedGrades.forEach((g) => chips.push({ key: g, label: `${g}. Sınıf` }));
+
+    if (!chips.some((c) => c.key === poolCourseGradeFilter)) {
+      poolCourseGradeFilter = 'ALL';
+    }
+
+    wrap.innerHTML = '';
+    chips.forEach((ch) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pool-filter-chip${poolCourseGradeFilter === ch.key ? ' is-active' : ''}`;
+      btn.textContent = ch.label;
+      btn.addEventListener('click', () => {
+        poolCourseGradeFilter = ch.key;
+        refreshSchoolPoolModal();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderPoolCourses(pool) {
+    const poolApi = window.CebirciSchoolPool;
+    const listEl = document.getElementById('pool-course-list');
+    if (!poolApi || !listEl) return;
+
+    renderPoolCourseGradeFilters(pool);
+
+    const q = poolCourseSearch.trim().toLocaleLowerCase('tr-TR');
+    const filtered = (pool.courses || []).filter((c) => {
+      if (q && !c.name.toLocaleLowerCase('tr-TR').includes(q)) return false;
+      if (poolCourseGradeFilter === 'ANY') {
+        return (!c.grades || c.grades.length === 0) && (!c.classes || c.classes.length === 0);
+      }
+      if (poolCourseGradeFilter !== 'ALL') {
+        const hasAll = (!c.grades || c.grades.length === 0) && (!c.classes || c.classes.length === 0);
+        return hasAll || (c.grades || []).includes(poolCourseGradeFilter);
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="history-empty">${
+        (pool.courses || []).length === 0
+          ? 'Henüz ders havuzu boş. Yukarıdaki hazır MEB paketlerinden seçebilir veya ders ekleyebilirsiniz.'
+          : 'Arama veya filtreye uygun ders bulunamadı.'
+      }</div>`;
+      return;
+    }
+
+    const gradeButtons = poolApi.getKnownGradesFromApp();
+    listEl.innerHTML = '';
+
+    filtered.forEach((course) => {
+      const isAll = course.grades.length === 0 && course.classes.length === 0;
+      const card = document.createElement('div');
+      card.className = 'pool-course-card';
+
+      const mainDiv = document.createElement('div');
+      mainDiv.className = 'pool-course-main';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'pool-course-name';
+      nameEl.textContent = course.name;
+
+      const scopeRow = document.createElement('div');
+      scopeRow.className = 'pool-course-scope-row';
+      if (isAll) {
+        const b = document.createElement('span');
+        b.className = 'pool-scope-badge is-all';
+        b.textContent = 'Tüm Sınıflar';
+        scopeRow.appendChild(b);
+      } else {
+        if (course.grades.length > 0) {
+          const b = document.createElement('span');
+          b.className = 'pool-scope-badge';
+          b.textContent = `${course.grades.join(', ')}. Sınıf`;
+          scopeRow.appendChild(b);
+        }
+        if (course.classes.length > 0) {
+          const b = document.createElement('span');
+          b.className = 'pool-scope-badge is-class';
+          b.textContent = `Şube: ${course.classes.join(', ')}`;
+          scopeRow.appendChild(b);
+        }
+      }
+      mainDiv.append(nameEl, scopeRow);
+
+      const gradesWrap = document.createElement('div');
+      gradesWrap.className = 'pool-course-grades-inline';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `pool-grade-pill is-all-btn${isAll ? ' is-on' : ''}`;
+      allBtn.title = 'Tüm sınıflarda geçerli yap';
+      allBtn.textContent = 'Tümü';
+      allBtn.addEventListener('click', () => {
+        poolApi.updateCourse(course.name, { name: course.name, grades: [], classes: [] });
+        updateSchoolPoolBadges();
+        refreshSchoolPoolModal();
+        broadcastSchoolPoolUpdate();
+      });
+      gradesWrap.appendChild(allBtn);
+
+      const displayGrades = poolApi.sortGradeList([...gradeButtons, ...course.grades]);
+      displayGrades.forEach((g) => {
+        const on = course.grades.includes(g);
+        const gb = document.createElement('button');
+        gb.type = 'button';
+        gb.className = `pool-grade-pill${on ? ' is-on' : ''}`;
+        gb.title = `${g}. sınıf kapsamını aç/kapat`;
+        gb.textContent = g;
+        gb.addEventListener('click', () => {
+          const nextGrades = on
+            ? course.grades.filter((x) => x !== g)
+            : [...course.grades, g];
+          poolApi.updateCourse(course.name, { name: course.name, grades: nextGrades, classes: course.classes });
+          updateSchoolPoolBadges();
+          refreshSchoolPoolModal();
+          broadcastSchoolPoolUpdate();
+        });
+        gradesWrap.appendChild(gb);
+      });
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'pool-course-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'mini-btn';
+      editBtn.textContent = 'Düzenle / Şube';
+      editBtn.addEventListener('click', () => openEditCourseModal(course.name));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-btn mini-btn-danger';
+      delBtn.textContent = 'Sil';
+      delBtn.addEventListener('click', () => {
+        if (!confirm(`"${course.name}" dersi havuzdan silinsin mi?`)) return;
+        poolApi.deleteCourse(course.name);
+        updateSchoolPoolBadges();
+        refreshSchoolPoolModal();
+        broadcastSchoolPoolUpdate();
+        showToast(`"${course.name}" silindi.`);
+      });
+
+      actionsDiv.append(editBtn, delBtn);
+      card.append(mainDiv, gradesWrap, actionsDiv);
+      listEl.appendChild(card);
+    });
+  }
+
+  function openEditCourseModal(courseName) {
+    const poolApi = window.CebirciSchoolPool;
+    if (!poolApi) return;
+    const pool = poolApi.load();
+    const course = pool.courses.find((c) => poolApi.normalizeKey(c.name) === poolApi.normalizeKey(courseName));
+    if (!course) return;
+
+    editingPoolCourseOldName = course.name;
+    const nameInput = document.getElementById('pool-edit-course-name');
+    const gradesWrap = document.getElementById('pool-edit-course-grades');
+    const classesWrap = document.getElementById('pool-edit-course-classes');
+
+    if (nameInput) nameInput.value = course.name;
+
+    const allGrades = poolApi.sortGradeList([...getAvailableGradeListForPool(), ...course.grades]);
+    if (gradesWrap) {
+      gradesWrap.innerHTML = '';
+      allGrades.forEach((g) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'pool-check-chip';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = g;
+        cb.checked = course.grades.includes(g);
+        const sp = document.createElement('span');
+        sp.textContent = `${g}. Sınıf`;
+        lbl.append(cb, sp);
+        gradesWrap.appendChild(lbl);
+      });
+    }
+
+    const knownClasses = poolApi.sortClassList([...poolApi.getKnownClassesFromApp(), ...course.classes]);
+    if (classesWrap) {
+      classesWrap.innerHTML = '';
+      if (knownClasses.length === 0) {
+        classesWrap.innerHTML = '<div class="history-empty" style="grid-column:1/-1; padding:10px;">Henüz yüklü şube yok. Öğrenci listesi yüklediğinizde şubeler burada görünür.</div>';
+      } else {
+        const selectedNorm = new Set(course.classes.map(poolApi.normalizeKey));
+        knownClasses.forEach((cls) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'pool-check-chip';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = cls;
+          cb.checked = selectedNorm.has(poolApi.normalizeKey(cls));
+          const sp = document.createElement('span');
+          sp.textContent = cls;
+          lbl.append(cb, sp);
+          classesWrap.appendChild(lbl);
+        });
+      }
+    }
+
+    openModal('pool-edit-course-modal');
+    setTimeout(() => nameInput?.focus(), 30);
+  }
+
+  function renderPoolTeachers(pool) {
+    const poolApi = window.CebirciSchoolPool;
+    const tbody = document.getElementById('pool-teacher-tbody');
+    if (!poolApi || !tbody) return;
+
+    const q = poolTeacherSearch.trim().toLocaleLowerCase('tr-TR');
+    const filtered = (pool.teachers || []).filter((t) => {
+      if (!q) return true;
+      return (
+        t.name.toLocaleLowerCase('tr-TR').includes(q) ||
+        (t.branch || '').toLocaleLowerCase('tr-TR').includes(q)
+      );
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:18px; color:#64748b;">${
+        (pool.teachers || []).length === 0
+          ? 'Henüz öğretmen listesi boş. Yukarıdan tek tek ekleyebilir, Excel yükleyebilir veya toplu yapıştırabilirsiniz.'
+          : 'Aramaya uygun öğretmen bulunamadı.'
+      }</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = '';
+    filtered.forEach((teacher, idx) => {
+      const tr = document.createElement('tr');
+      const isEditing = editingPoolTeacherName && poolApi.normalizeKey(editingPoolTeacherName) === poolApi.normalizeKey(teacher.name);
+
+      if (isEditing) {
+        tr.className = 'is-editing-row';
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><input type="text" class="roster-inline-input" data-field="name" placeholder="Adı Soyadı"></td>
+          <td><input type="text" class="roster-inline-input" data-field="branch" placeholder="Branş (isteğe bağlı)"></td>
+          <td>
+            <div class="roster-row-actions">
+              <button type="button" class="mini-btn mini-btn-primary" data-act="save">Kaydet</button>
+              <button type="button" class="mini-btn" data-act="cancel">İptal</button>
+            </div>
+          </td>
+        `;
+        const nameInp = tr.querySelector('[data-field="name"]');
+        const branchInp = tr.querySelector('[data-field="branch"]');
+        nameInp.value = teacher.name;
+        branchInp.value = teacher.branch || '';
+
+        const doSave = () => {
+          const res = poolApi.updateTeacher(teacher.name, nameInp.value, branchInp.value);
+          if (!res.ok) {
+            alert(res.error || 'Öğretmen güncellenemedi.');
+            return;
+          }
+          editingPoolTeacherName = null;
+          updateSchoolPoolBadges();
+          refreshSchoolPoolModal();
+          broadcastSchoolPoolUpdate();
+          showToast('Öğretmen bilgisi güncellendi.');
+        };
+        tr.querySelector('[data-act="save"]').addEventListener('click', doSave);
+        tr.querySelector('[data-act="cancel"]').addEventListener('click', () => {
+          editingPoolTeacherName = null;
+          refreshSchoolPoolModal();
+        });
+        [nameInp, branchInp].forEach((inp) => {
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') doSave();
+            else if (e.key === 'Escape') {
+              editingPoolTeacherName = null;
+              refreshSchoolPoolModal();
+            }
+          });
+        });
+        tbody.appendChild(tr);
+        return;
+      }
+
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td data-col="name" style="font-weight:600;"></td>
+        <td data-col="branch"></td>
+        <td>
+          <div class="roster-row-actions">
+            <button type="button" class="mini-btn" data-act="edit">Düzenle</button>
+            <button type="button" class="mini-btn mini-btn-danger" data-act="del">Sil</button>
+          </div>
+        </td>
+      `;
+      tr.querySelector('[data-col="name"]').textContent = teacher.name;
+      const brCell = tr.querySelector('[data-col="branch"]');
+      if (teacher.branch) {
+        const pill = document.createElement('span');
+        pill.className = 'pool-branch-pill';
+        pill.textContent = teacher.branch;
+        brCell.appendChild(pill);
+      } else {
+        brCell.innerHTML = '<span style="color:#94a3b8;">-</span>';
+      }
+
+      tr.querySelector('[data-act="edit"]').addEventListener('click', () => {
+        editingPoolTeacherName = teacher.name;
+        refreshSchoolPoolModal();
+      });
+      tr.querySelector('[data-act="del"]').addEventListener('click', () => {
+        if (!confirm(`"${teacher.name}" öğretmen havuzundan silinsin mi?`)) return;
+        poolApi.deleteTeacher(teacher.name);
+        updateSchoolPoolBadges();
+        refreshSchoolPoolModal();
+        broadcastSchoolPoolUpdate();
+        showToast('Öğretmen silindi.');
+      });
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function refreshSchoolPoolModal() {
+    const poolApi = window.CebirciSchoolPool;
+    if (!poolApi) return;
+    const pool = poolApi.load();
+
+    const cCount = pool.courses.length;
+    const tCount = pool.teachers.length;
+    const sc = document.getElementById('pool-stat-courses');
+    const st = document.getElementById('pool-stat-teachers');
+    const tc = document.getElementById('pool-tab-courses-count');
+    const tt = document.getElementById('pool-tab-teachers-count');
+    if (sc) sc.textContent = String(cCount);
+    if (st) st.textContent = String(tCount);
+    if (tc) tc.textContent = String(cCount);
+    if (tt) tt.textContent = String(tCount);
+
+    renderPoolPresetButtons();
+    renderPoolCourses(pool);
+    renderPoolTeachers(pool);
   }
 
   function openKvkkModal(requireAck) {
@@ -1064,8 +1663,10 @@
       closeModal('backup-modal');
       reloadAllFrames();
       updateRosterBadges();
+      updateSchoolPoolBadges();
       showToast(`${res.label} geri yüklendi.`);
     } catch (err) {
+      if (frames.size === 0) reloadAllFrames();
       alert('Yedek yüklenemedi: ' + (err.message || err));
     }
   }
@@ -1310,6 +1911,7 @@
     document.getElementById('btn-home')?.addEventListener('click', () => {
       closeTopbarMenu();
       closeModal('roster-modal');
+      closeModal('school-pool-modal');
       closeModal('backup-modal');
       closeModal('update-modal');
       if (!kvkkRequireAck) closeModal('kvkk-modal');
@@ -1317,6 +1919,8 @@
     });
     document.getElementById('btn-open-roster')?.addEventListener('click', openRosterModal);
     document.getElementById('dd-btn-roster')?.addEventListener('click', openRosterModal);
+    document.getElementById('btn-open-school-pool')?.addEventListener('click', () => openSchoolPoolModal());
+    document.getElementById('dd-btn-school-pool')?.addEventListener('click', () => openSchoolPoolModal());
     document.getElementById('btn-open-backup')?.addEventListener('click', openBackupModal);
     document.getElementById('dd-btn-backup')?.addEventListener('click', openBackupModal);
     document.getElementById('btn-open-kvkk')?.addEventListener('click', () => openKvkkModal(false));
@@ -1964,6 +2568,294 @@
       refreshRosterModal();
     });
 
+    // --- DERS VE ÖĞRETMEN HAVUZU OLAYLARI ---
+    document.querySelectorAll('[data-pool-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setSchoolPoolTab(btn.dataset.poolTab);
+      });
+    });
+
+    const quickCourseInp = document.getElementById('pool-quick-course-name');
+    const submitQuickCourse = () => {
+      if (!window.CebirciSchoolPool || !quickCourseInp) return;
+      const res = window.CebirciSchoolPool.addCourse({ name: quickCourseInp.value, grades: [], classes: [] });
+      if (!res.ok) {
+        alert(res.error || 'Ders eklenemedi.');
+        quickCourseInp.focus();
+        return;
+      }
+      quickCourseInp.value = '';
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast(`"${res.course.name}" ders havuzuna eklendi.`);
+      quickCourseInp.focus();
+    };
+    document.getElementById('btn-pool-add-course')?.addEventListener('click', submitQuickCourse);
+    quickCourseInp?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitQuickCourse();
+    });
+
+    document.getElementById('pool-course-search')?.addEventListener('input', (e) => {
+      poolCourseSearch = e.target.value || '';
+      refreshSchoolPoolModal();
+    });
+
+    document.getElementById('btn-pool-clear-courses')?.addEventListener('click', () => {
+      if (!window.CebirciSchoolPool) return;
+      const stats = window.CebirciSchoolPool.getStats();
+      if (stats.courseCount === 0) return;
+      if (!confirm('Ders havuzundaki tüm dersler silinecek. Devam edilsin mi?')) return;
+      window.CebirciSchoolPool.clearCourses();
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast('Ders havuzu temizlendi.');
+    });
+
+    // MEB Paket Önizleme Modalı Olayları
+    document.getElementById('pool-meb-preset-search')?.addEventListener('input', (e) => {
+      mebPresetSearch = e.target.value || '';
+      renderMebPresetModalBody();
+    });
+    document.getElementById('btn-pool-preset-select-all')?.addEventListener('click', () => {
+      const poolApi = window.CebirciSchoolPool;
+      const preset = poolApi && poolApi.MEB_PRESETS.find((p) => p.id === activeMebPresetId);
+      if (!preset) return;
+      const q = mebPresetSearch.trim().toLocaleLowerCase('tr-TR');
+      preset.groups.forEach((grp, gi) => {
+        grp.courses.forEach((c, ci) => {
+          if (!q || c.name.toLocaleLowerCase('tr-TR').includes(q)) {
+            mebPresetSelectedKeys.add(getPresetCourseKey(gi, ci));
+          }
+        });
+      });
+      renderMebPresetModalBody();
+    });
+    document.getElementById('btn-pool-preset-clear-all')?.addEventListener('click', () => {
+      mebPresetSelectedKeys.clear();
+      renderMebPresetModalBody();
+    });
+    document.getElementById('btn-pool-preset-apply')?.addEventListener('click', () => {
+      const poolApi = window.CebirciSchoolPool;
+      const preset = poolApi && poolApi.MEB_PRESETS.find((p) => p.id === activeMebPresetId);
+      if (!preset || mebPresetSelectedKeys.size === 0) return;
+      const toAdd = [];
+      preset.groups.forEach((grp, gi) => {
+        grp.courses.forEach((c, ci) => {
+          if (mebPresetSelectedKeys.has(getPresetCourseKey(gi, ci))) {
+            toAdd.push({ name: c.name, grades: [...c.grades], classes: [] });
+          }
+        });
+      });
+      const res = poolApi.addCourses(toAdd, { mergeExisting: true });
+      closeModal('pool-meb-preset-modal');
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast(`${res.added} yeni ders eklendi${res.updated ? `, ${res.updated} ders kapsamı birleştirildi` : ''}.`);
+    });
+
+    // Toplu Ders Yapıştır Modalı
+    const bulkCoursesTextarea = document.getElementById('pool-bulk-courses-textarea');
+    const bulkCoursesPreview = document.getElementById('pool-bulk-courses-preview');
+    const updateBulkCoursesPreview = () => {
+      if (!window.CebirciSchoolPool || !bulkCoursesPreview) return;
+      const text = bulkCoursesTextarea ? bulkCoursesTextarea.value : '';
+      if (!text.trim()) {
+        bulkCoursesPreview.textContent = 'Yapıştırılan dersler burada özetlenir.';
+        bulkCoursesPreview.className = 'roster-paste-preview';
+        return;
+      }
+      const parsed = window.CebirciSchoolPool.parseCoursesText(text, []);
+      if (parsed.length > 0) {
+        bulkCoursesPreview.textContent = `${parsed.length} benzersiz ders algılandı.`;
+        bulkCoursesPreview.className = 'roster-paste-preview is-valid';
+      } else {
+        bulkCoursesPreview.textContent = 'Geçerli ders adı bulunamadı.';
+        bulkCoursesPreview.className = 'roster-paste-preview is-warn';
+      }
+    };
+    document.getElementById('btn-pool-bulk-courses')?.addEventListener('click', () => {
+      if (!window.CebirciSchoolPool) return;
+      const gradesWrap = document.getElementById('pool-bulk-course-grades');
+      if (gradesWrap) {
+        gradesWrap.innerHTML = '';
+        getAvailableGradeListForPool().forEach((g) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'pool-check-chip';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = g;
+          const sp = document.createElement('span');
+          sp.textContent = `${g}. Sınıf`;
+          lbl.append(cb, sp);
+          gradesWrap.appendChild(lbl);
+        });
+      }
+      if (bulkCoursesTextarea) bulkCoursesTextarea.value = '';
+      updateBulkCoursesPreview();
+      openModal('pool-bulk-courses-modal');
+      setTimeout(() => bulkCoursesTextarea?.focus(), 30);
+    });
+    bulkCoursesTextarea?.addEventListener('input', updateBulkCoursesPreview);
+    document.getElementById('btn-pool-bulk-courses-save')?.addEventListener('click', () => {
+      if (!window.CebirciSchoolPool) return;
+      const selectedGrades = Array.from(document.querySelectorAll('#pool-bulk-course-grades input:checked')).map((c) => c.value);
+      const parsed = window.CebirciSchoolPool.parseCoursesText(bulkCoursesTextarea ? bulkCoursesTextarea.value : '', selectedGrades);
+      if (parsed.length === 0) {
+        alert('Lütfen en az bir ders adı yapıştırın.');
+        bulkCoursesTextarea?.focus();
+        return;
+      }
+      const res = window.CebirciSchoolPool.addCourses(parsed, { mergeExisting: true });
+      closeModal('pool-bulk-courses-modal');
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast(`${res.added} ders havuza eklendi. Toplam: ${res.total} ders.`);
+    });
+
+    // Ders Düzenle / Kapsam Modalı
+    document.getElementById('btn-pool-edit-course-all')?.addEventListener('click', () => {
+      document.querySelectorAll('#pool-edit-course-grades input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+      document.querySelectorAll('#pool-edit-course-classes input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+    });
+    document.getElementById('btn-pool-edit-course-save')?.addEventListener('click', () => {
+      if (!window.CebirciSchoolPool || !editingPoolCourseOldName) return;
+      const nameVal = document.getElementById('pool-edit-course-name')?.value || '';
+      const grades = Array.from(document.querySelectorAll('#pool-edit-course-grades input:checked')).map((c) => c.value);
+      const classes = Array.from(document.querySelectorAll('#pool-edit-course-classes input:checked')).map((c) => c.value);
+      const res = window.CebirciSchoolPool.updateCourse(editingPoolCourseOldName, { name: nameVal, grades, classes });
+      if (!res.ok) {
+        alert(res.error || 'Ders güncellenemedi.');
+        return;
+      }
+      editingPoolCourseOldName = null;
+      closeModal('pool-edit-course-modal');
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast(`"${res.course.name}" güncellendi.`);
+    });
+
+    // Öğretmen Havuzu Olayları
+    const quickTeacherNameInp = document.getElementById('pool-quick-teacher-name');
+    const quickTeacherBranchInp = document.getElementById('pool-quick-teacher-branch');
+    const submitQuickTeacher = () => {
+      if (!window.CebirciSchoolPool || !quickTeacherNameInp) return;
+      const res = window.CebirciSchoolPool.addTeacher(
+        quickTeacherNameInp.value,
+        quickTeacherBranchInp ? quickTeacherBranchInp.value : ''
+      );
+      if (!res.ok) {
+        alert(res.error || 'Öğretmen eklenemedi.');
+        quickTeacherNameInp.focus();
+        return;
+      }
+      quickTeacherNameInp.value = '';
+      if (quickTeacherBranchInp) quickTeacherBranchInp.value = '';
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast(res.updated ? `"${res.teacher.name}" branşı güncellendi.` : `"${res.teacher.name}" eklendi.`);
+      quickTeacherNameInp.focus();
+    };
+    document.getElementById('btn-pool-add-teacher')?.addEventListener('click', submitQuickTeacher);
+    [quickTeacherNameInp, quickTeacherBranchInp].forEach((inp) => {
+      inp?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitQuickTeacher();
+      });
+    });
+
+    document.getElementById('pool-teacher-search')?.addEventListener('input', (e) => {
+      poolTeacherSearch = e.target.value || '';
+      refreshSchoolPoolModal();
+    });
+
+    document.getElementById('btn-pool-clear-teachers')?.addEventListener('click', () => {
+      if (!window.CebirciSchoolPool) return;
+      const stats = window.CebirciSchoolPool.getStats();
+      if (stats.teacherCount === 0) return;
+      if (!confirm('Öğretmen havuzundaki tüm kayıtlar silinecek. Mevcut sınav oturumlarına daha önce atanmış gözetmen adları korunur. Devam edilsin mi?')) return;
+      window.CebirciSchoolPool.clearTeachers();
+      editingPoolTeacherName = null;
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast('Öğretmen havuzu temizlendi.');
+    });
+
+    // Excel'den Öğretmen Yükle
+    const teacherExcelInput = document.getElementById('pool-teacher-excel-input');
+    document.getElementById('btn-pool-teacher-excel')?.addEventListener('click', () => teacherExcelInput?.click());
+    teacherExcelInput?.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f || !window.CebirciSchoolPool) return;
+      try {
+        const buf = await f.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const parsed = window.CebirciSchoolPool.parseTeachersWorkbook(wb);
+        if (!parsed.teachers.length) {
+          alert('Excel dosyasında geçerli öğretmen ismi bulunamadı.');
+          return;
+        }
+        const res = window.CebirciSchoolPool.addTeachers(parsed.teachers);
+        updateSchoolPoolBadges();
+        refreshSchoolPoolModal();
+        broadcastSchoolPoolUpdate();
+        showToast(`${res.added} yeni öğretmen eklendi${res.updated ? `, ${res.updated} güncellendi` : ''}. Toplam: ${res.total}`);
+      } catch (err) {
+        alert('Excel dosyası okunamadı: ' + (err.message || err));
+      }
+    });
+
+    // Toplu Öğretmen Yapıştır Modalı
+    const bulkTeachersTextarea = document.getElementById('pool-bulk-teachers-textarea');
+    const bulkTeachersPreview = document.getElementById('pool-bulk-teachers-preview');
+    const updateBulkTeachersPreview = () => {
+      if (!window.CebirciSchoolPool || !bulkTeachersPreview) return;
+      const text = bulkTeachersTextarea ? bulkTeachersTextarea.value : '';
+      if (!text.trim()) {
+        bulkTeachersPreview.textContent = 'Yapıştırılan öğretmenler burada özetlenir.';
+        bulkTeachersPreview.className = 'roster-paste-preview';
+        return;
+      }
+      const parsed = window.CebirciSchoolPool.parseTeachersText(text);
+      if (parsed.teachers.length > 0) {
+        const withBranch = parsed.teachers.filter((t) => t.branch).length;
+        const brNote = withBranch > 0 ? ` (${withBranch} branş algılandı)` : '';
+        bulkTeachersPreview.textContent = `${parsed.teachers.length} öğretmen algılandı${brNote}.`;
+        bulkTeachersPreview.className = 'roster-paste-preview is-valid';
+      } else {
+        bulkTeachersPreview.textContent = 'Geçerli öğretmen satırı algılanamadı.';
+        bulkTeachersPreview.className = 'roster-paste-preview is-warn';
+      }
+    };
+    document.getElementById('btn-pool-bulk-teachers')?.addEventListener('click', () => {
+      if (bulkTeachersTextarea) bulkTeachersTextarea.value = '';
+      updateBulkTeachersPreview();
+      openModal('pool-bulk-teachers-modal');
+      setTimeout(() => bulkTeachersTextarea?.focus(), 30);
+    });
+    bulkTeachersTextarea?.addEventListener('input', updateBulkTeachersPreview);
+    document.getElementById('btn-pool-bulk-teachers-save')?.addEventListener('click', () => {
+      if (!window.CebirciSchoolPool) return;
+      const parsed = window.CebirciSchoolPool.parseTeachersText(bulkTeachersTextarea ? bulkTeachersTextarea.value : '');
+      if (!parsed.teachers.length) {
+        alert('Lütfen en az bir öğretmen adı yapıştırın.');
+        bulkTeachersTextarea?.focus();
+        return;
+      }
+      const res = window.CebirciSchoolPool.addTeachers(parsed.teachers);
+      closeModal('pool-bulk-teachers-modal');
+      updateSchoolPoolBadges();
+      refreshSchoolPoolModal();
+      broadcastSchoolPoolUpdate();
+      showToast(`${res.added} öğretmen eklendi${res.updated ? `, ${res.updated} güncellendi` : ''}. Toplam: ${res.total}`);
+    });
+
     document.querySelectorAll('[data-close-modal]').forEach((el) => {
       el.addEventListener('click', () => {
         const targetId = el.dataset.closeModal;
@@ -1982,6 +2874,20 @@
         const pasteModal = document.getElementById('roster-paste-modal');
         const addClassModal = document.getElementById('roster-add-class-modal');
         const renameClassModal = document.getElementById('roster-rename-class-modal');
+        const poolSubModals = [
+          'pool-meb-preset-modal',
+          'pool-bulk-courses-modal',
+          'pool-edit-course-modal',
+          'pool-bulk-teachers-modal'
+        ];
+        const hasOpenPoolSub = poolSubModals.some((id) => {
+          const el = document.getElementById(id);
+          return el && !el.hidden;
+        });
+        if (hasOpenPoolSub) {
+          poolSubModals.forEach(closeModal);
+          return;
+        }
         if ((pasteModal && !pasteModal.hidden) || (addClassModal && !addClassModal.hidden) || (renameClassModal && !renameClassModal.hidden)) {
           closeModal('roster-paste-modal');
           closeModal('roster-add-class-modal');
@@ -1989,6 +2895,7 @@
           return;
         }
         closeModal('roster-modal');
+        closeModal('school-pool-modal');
         closeModal('backup-modal');
         closeModal('update-modal');
         if (!kvkkRequireAck) closeModal('kvkk-modal');
@@ -2010,6 +2917,13 @@
         const modal = document.getElementById('roster-modal');
         if (modal && !modal.hidden) refreshRosterModal();
         broadcastRosterUpdate(e.source);
+      } else if (e.data && e.data.type === 'cebirci-school-pool-updated') {
+        updateSchoolPoolBadges();
+        const pModal = document.getElementById('school-pool-modal');
+        if (pModal && !pModal.hidden) refreshSchoolPoolModal();
+        broadcastSchoolPoolUpdate(e.source);
+      } else if (e.data && e.data.type === 'cebirci-open-school-pool') {
+        openSchoolPoolModal(e.data.tab);
       }
     });
 
@@ -2018,6 +2932,11 @@
       window.CebirciRoster.seedFromExistingApps(false).then(() => {
         updateRosterBadges();
       });
+    }
+
+    if (window.CebirciSchoolPool) {
+      window.CebirciSchoolPool.seedFromLegacyKelebek();
+      updateSchoolPoolBadges();
     }
 
     // Gizlilik gereği açılışta otomatik dış ağ isteği yapılmaz (sürüm kontrolü tamamen manueldir).
@@ -2058,6 +2977,7 @@
     restoreRecentBackup,
     deleteRecentBackup,
     openRosterModal,
+    openSchoolPoolModal,
     openBackupModal,
     openKvkkModal: () => openKvkkModal(false),
     exportUnifiedBackup,
