@@ -1,10 +1,10 @@
 {
   "version": "1.0.39",
-  "message": "Üst menüye Ders ve Öğretmen Havuzu (MEB 2025-2027 önizlemeli paketleri, seviye/şube ders filtreleme, gözetmen atama ve tüm raporlara yansıtma), 3. Adımda sadece sınavı olan sınıfların salonlarını tek tıkla seçme ve anlık salon kapasitesi çubuğu eklendi.",
+  "message": "Üst menüye Ders ve Öğretmen Havuzu (MEB 2025-2027 hazır paketleri, seviye/şube ders filtreleme, gözetmen atama ve tüm raporlara yansıtma), 3. Adımda sadece sınavı olan sınıfların salonlarını seçme, anlık salon kapasitesi çubuğu, tek sayfaya sığan sınıf listesi ve Linux yazdırma/PDF iyileştirmeleri.",
   "downloadAndroid": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest/download/cebirci-kelebek.apk",
   "downloadLinux": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest/download/cebirci-kelebek.appimage",
   "downloadWindows": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest/download/cebirci-kelebek.zip",
   "releasePage": "https://github.com/Cebirci68/cebirci-kelebek/releases/latest",
   "repoUrl": "https://github.com/Cebirci68/cebirci-kelebek",
-  "updatedAt": "2027-01-02T12:20:00Z"
+  "updatedAt": "2027-01-02T09:58:45Z"
 }
